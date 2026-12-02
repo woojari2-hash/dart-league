@@ -413,6 +413,17 @@
             <button type="button" onclick="quickAddScore(140)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700">140</button>
             <button type="button" onclick="quickAddScore(180)" class="py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800/70 text-xs font-black text-rose-300 border border-rose-700/60">180!</button>
           </div>
+          <!-- 점수 적용 바로 아래 직전 기록 & 직전 취소 강조 영역 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/95 px-3 py-2.5 rounded-xl border border-amber-500/40 shadow-inner">
+            <div class="flex flex-col min-w-0 flex-1">
+              <span class="text-[11px] font-bold text-slate-400">📌 방금 적용된 직전 기록</span>
+              <span id="modalLastLog" class="text-xs md:text-sm text-amber-300 font-black truncate mt-0.5">아직 입력된 기록이 없습니다.</span>
+            </div>
+            <button type="button" onclick="undoLastTurn()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs md:text-sm font-black shadow-md flex items-center gap-1.5 shrink-0 transition">
+              <span>↩</span>
+              <span>직전 점수 취소</span>
+            </button>
+          </div>
         </div>
         <!-- 전광판 스페셜 이펙트 & 팡파레 송출 -->
         <div class="bg-gradient-to-r from-rose-950/50 via-amber-950/40 to-rose-950/50 p-3 rounded-xl border border-amber-500/40 space-y-2">
@@ -430,15 +441,8 @@
             </button>
           </div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800/80">
-          <div class="text-xs text-slate-400 truncate max-w-[65%]">최근 기록: <span id="modalLastLog" class="text-slate-200 font-medium">아직 입력된 기록이 없습니다.</span></div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="undoLastTurn()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700">↩ 직전 취소</button>
-            <button type="button" onclick="resetSingleBoard()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/50 text-rose-300 text-xs font-bold border border-slate-700">보드 리셋</button>
-          </div>
-        </div>
         <div class="pt-1 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400">※ 머신에서 승패가 결정된 경우:</span>
+          <button type="button" onclick="resetSingleBoard()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/50 text-rose-300 text-xs font-bold border border-slate-700">🔄 현재 보드 501 리셋</button>
           <div class="flex items-center gap-2">
             <button type="button" onclick="forceWin('home')" id="forceHomeWinBtn" class="px-3 py-1.5 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-300 border border-sky-500/40 text-xs font-bold">🏆 1반 승리 확정</button>
             <button type="button" onclick="forceWin('away')" id="forceAwayWinBtn" class="px-3 py-1.5 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 text-xs font-bold">🏆 2반 승리 확정</button>
@@ -1432,7 +1436,11 @@
       if (board.history.length > 0) {
         const last = board.history[board.history.length - 1];
         lastLogEl.textContent = `[${last.teamName}] ${last.playerName} → ${last.appliedPoints}점 득점 ${last.isBust ? '(BUST 무효)' : ''}`;
-      } else lastLogEl.textContent = '아직 입력된 기록이 없습니다.';
+        lastLogEl.className = 'text-xs md:text-sm text-amber-300 font-black truncate mt-0.5';
+      } else {
+        lastLogEl.textContent = '아직 입력된 기록이 없습니다.';
+        lastLogEl.className = 'text-xs text-slate-400 font-medium truncate mt-0.5';
+      }
     }
 
     function renderSelectablePlayerBtn(side, teamName, player, idx = 0) {
