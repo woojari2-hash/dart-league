@@ -233,7 +233,7 @@
       <span class="hidden md:inline">📱 <b>학생 접속:</b> 상단 [🔗 링크 · QR 공유]를 눌러 QR코드를 화면에 띄워주세요</span>
     </div>
     <div class="flex items-center gap-3">
-      <button type="button" onclick="confirmResetWithPin('현재 보드 점수만 501 초기화', '6개 보드의 현재 점수와 승패 기록이 모두 501 : 501로 초기화됩니다.', () => resetAllBoardsOnly())" class="text-amber-400 hover:text-amber-300 font-medium underline">현재 보드 점수만 501 초기화</button>
+      <button type="button" onclick="confirmResetWithPin('현재 경기 점수 & 누적 득점 초기화', '6개 보드의 현재 점수와 선수 누적 득점이 모두 초기화됩니다.', () => resetAllBoardsOnly())" class="text-amber-400 hover:text-amber-300 font-medium underline">현재 경기 501 · 누적점수 초기화</button>
       <button type="button" onclick="confirmResetWithPin('전체 데이터 초기화', '모든 경기 점수, 개인 누적 득점, 반/팀 명단이 초기 상태로 완전히 삭제됩니다!', () => factoryReset())" class="text-rose-400 hover:text-rose-300 font-medium underline">전체 데이터 초기화</button>
     </div>
   </footer>
@@ -279,7 +279,7 @@
     </div>
   </div>
 
-  <!-- MODAL -1: 토너먼트 대진표 모달 (전체 화면 가로폭 확장 & 배율 조절 지원) -->
+  <!-- MODAL -1: 토너먼트 대진표 모달 -->
   <div id="bracketModal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 hidden items-center justify-center p-1 md:p-2">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-[98vw] max-w-[1900px] h-[95vh] shadow-2xl overflow-hidden flex flex-col">
       <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
@@ -442,7 +442,10 @@
           </div>
         </div>
         <div class="pt-1 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onclick="resetSingleBoard()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/50 text-rose-300 text-xs font-bold border border-slate-700">🔄 현재 보드 501 리셋</button>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" onclick="resetSingleBoard(true)" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-800/80 text-rose-200 text-xs font-black border border-rose-500/50 shadow">🔄 보드 501 + 누적점수 리셋</button>
+            <button type="button" onclick="resetSingleBoard(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700">501만 리셋</button>
+          </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="forceWin('home')" id="forceHomeWinBtn" class="px-3 py-1.5 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-300 border border-sky-500/40 text-xs font-bold">🏆 1반 승리 확정</button>
             <button type="button" onclick="forceWin('away')" id="forceAwayWinBtn" class="px-3 py-1.5 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 text-xs font-bold">🏆 2반 승리 확정</button>
@@ -561,10 +564,16 @@
         </div>
       </div>
       <div class="px-5 py-3.5 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-          <input id="resetScoresOnMatchApply" type="checkbox" checked class="w-4 h-4 accent-indigo-500" />
-          <span>새 대진 적용 시 보드 점수를 <b>501 : 501</b>로 새 출발</span>
-        </label>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input id="resetScoresOnMatchApply" type="checkbox" checked class="w-4 h-4 accent-indigo-500" />
+            <span>보드 점수를 <b>501 : 501</b>로 새 출발</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs text-amber-300 cursor-pointer">
+            <input id="resetPlayerStatsOnMatchApply" type="checkbox" class="w-4 h-4 accent-amber-500" />
+            <span>출전 선수 <b>누적 점수(+0)</b>도 함께 초기화</span>
+          </label>
+        </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="closeModal('matchSetupModal')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">취소</button>
           <button type="button" onclick="applySelectedMatches()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-black text-white shadow-lg">✓ 대진 및 선수 명단 적용</button>
@@ -1023,7 +1032,7 @@
       const payload = {
         id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         type,
-        targetMatchId: board.matchId, // 'A' 또는 'B'
+        targetMatchId: board.matchId,
         boardIndex: activeBoardIndex,
         boardTag,
         playerLabel,
@@ -1041,7 +1050,6 @@
       const targetMode = targetMatchId === 'A' ? 'ONLY_A' : (targetMatchId === 'B' ? 'ONLY_B' : null);
       if (!targetMode) return;
 
-      // 자동 순환 중이었다면 타이머를 리셋하여 해당 경기를 충분히 보여줌
       if (isAutoCycling) {
         startAutoCycleTimer();
       }
@@ -1057,7 +1065,6 @@
       lastHandledShoutoutId = payload.id;
       if (payload.createdAt && (Date.now() - payload.createdAt > 8000)) return;
 
-      // 대상 선수가 있는 경기(MATCH A 또는 MATCH B)로 전광판 자동 전환
       if (payload.targetMatchId) {
         focusMatchOnShoutout(payload.targetMatchId);
       }
@@ -1287,7 +1294,6 @@
       const homePct = Math.max(0, Math.min(100, (board.homeScore / 501) * 100)), awayPct = Math.max(0, Math.min(100, (board.awayScore / 501) * 100));
       const historyArr = board.history || [], lastTurn = historyArr.length > 0 ? historyArr[historyArr.length - 1] : null;
 
-      // 전체화면 + 2경기 동시 보기일 때는 최근 로그 1줄만 압축 표기하여 노트북 한 화면에 딱 맞춤
       const isCompactFullscreen = document.body.classList.contains('scoreboard-only') && state.viewMode === 'BOTH';
       const maxLogLines = isCompactFullscreen ? 1 : (state.viewMode === 'BOTH' ? 2 : 3);
       const recentLogs = historyArr.slice(-maxLogLines).reverse();
@@ -1514,12 +1520,30 @@
       await Promise.all([syncBoardToCloud(activeBoardIndex), syncStatsToCloud()]);
     };
 
-    window.resetSingleBoard = async function() {
-      if (activeBoardIndex === null || !confirm(`다트 ${activeBoardIndex + 1}번 보드를 501 : 501 초기 상태로 되돌리시겠습니까?`)) return;
-      const board = state.boards[activeBoardIndex]; board.homeScore = 501; board.awayScore = 501; board.winner = null; board.history = [];
-      const matchCfg = state.matches[board.matchId], homeCls = state.classes[matchCfg.homeClassId] || state.classes['c1'], homeLineup = getRoundLineup(homeCls.id, board.roundIndex);
+    window.resetSingleBoard = async function(alsoResetPlayerStats = true) {
+      if (activeBoardIndex === null) return;
+      const board = state.boards[activeBoardIndex];
+      const msg = alsoResetPlayerStats
+        ? `다트 ${activeBoardIndex + 1}번 보드를 501 : 501로 리셋하고, 이 보드 출전 선수들의 누적 점수(+0)도 모두 초기화하시겠습니까?`
+        : `다트 ${activeBoardIndex + 1}번 보드의 점수만 501 : 501로 리셋하시겠습니까? (선수 누적 점수는 유지됨)`;
+      if (!confirm(msg)) return;
+
+      const matchCfg = state.matches[board.matchId];
+      const homeCls = state.classes[matchCfg.homeClassId] || state.classes['c1'];
+      const awayCls = state.classes[matchCfg.awayClassId] || state.classes['c2'];
+      const homeLineup = getRoundLineup(homeCls.id, board.roundIndex);
+      const awayLineup = getRoundLineup(awayCls.id, board.roundIndex);
+
+      if (alsoResetPlayerStats) {
+        [...homeLineup, ...awayLineup].forEach(p => {
+          if (p && p.id) state.playerStats[p.id] = { points: 0, turns: 0 };
+        });
+      }
+
+      board.homeScore = 501; board.awayScore = 501; board.winner = null; board.history = [];
       selectedPlayerInfo = homeLineup[0] ? { side: 'home', teamName: homeCls.name, playerId: homeLineup[0].id, playerName: getDisplayPlayerName(homeLineup[0], 0), playerIndex: 0 } : null;
-      renderAll(); renderScoreModalContent(); await syncBoardToCloud(activeBoardIndex);
+      renderAll(); renderScoreModalContent();
+      await Promise.all([syncBoardToCloud(activeBoardIndex), alsoResetPlayerStats ? syncStatsToCloud() : Promise.resolve()]);
     };
 
     window.forceWin = async function(side) {
@@ -1751,6 +1775,18 @@
       if (document.getElementById('resetScoresOnMatchApply').checked) {
         state.boards.forEach((b, idx) => { b.homeScore = 501; b.awayScore = 501; b.winner = null; b.history = []; syncPromises.push(syncBoardToCloud(idx)); });
       }
+      if (document.getElementById('resetPlayerStatsOnMatchApply').checked) {
+        const targetClassIds = state.viewMode === 'FINAL' ? [aHome, aAway] : [aHome, aAway, bHome, bAway];
+        targetClassIds.forEach(cid => {
+          const cls = state.classes[cid];
+          if (cls) {
+            [...(cls.males || []), ...(cls.females || []), ...(cls.mixed || [])].forEach(p => {
+              if (p && p.id) state.playerStats[p.id] = { points: 0, turns: 0 };
+            });
+          }
+        });
+        syncPromises.push(syncStatsToCloud());
+      }
       renderAll(); closeModal('matchSetupModal'); await Promise.all(syncPromises);
     };
 
@@ -1799,9 +1835,15 @@
       alert('개인 누적 득점이 모두 0으로 초기화되었습니다.');
     };
     window.resetAllBoardsOnly = async function() {
-      const promises = []; state.boards.forEach((b, idx) => { b.homeScore = 501; b.awayScore = 501; b.winner = null; b.history = []; promises.push(syncBoardToCloud(idx)); });
+      const alsoStats = confirm('현재 보드(6개) 점수를 501로 초기화하면서, 선수들의 누적 득점(+0)도 함께 초기화할까요?\n\n[확인] 보드 501 + 누적점수 모두 초기화\n[취소] 보드 501만 초기화 (누적점수 유지)');
+      const promises = [];
+      state.boards.forEach((b, idx) => { b.homeScore = 501; b.awayScore = 501; b.winner = null; b.history = []; promises.push(syncBoardToCloud(idx)); });
+      if (alsoStats) {
+        state.playerStats = {};
+        promises.push(syncStatsToCloud());
+      }
       renderAll(); await Promise.all(promises);
-      alert('현재 보드 점수가 모두 501 : 501로 초기화되었습니다.');
+      alert(alsoStats ? '현재 보드 점수와 선수 누적 득점이 모두 초기화되었습니다.' : '현재 보드 점수가 모두 501 : 501로 초기화되었습니다.');
     };
     window.factoryReset = async function() {
       localStorage.removeItem(LOCAL_STORAGE_KEY);
