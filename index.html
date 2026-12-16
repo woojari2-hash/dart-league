@@ -388,8 +388,8 @@
         </div>
         <button type="button" onclick="closeModal('helperBoardPickerModal')" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-black">✕</button>
       </div>
-      <div class="p-4 space-y-3">
-        <div id="helperPickerGrid" class="grid grid-cols-2 gap-2.5"></div>
+      <div class="p-3.5 sm:p-4 space-y-3">
+        <div id="helperPickerGrid" class="grid grid-cols-2 gap-2 sm:gap-2.5"></div>
         <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
           <button type="button" onclick="closeModal('helperBoardPickerModal'); openRosterManagerModal();" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-black transition">📋 우리반 대표 명단 입력하기</button>
           <button type="button" onclick="closeModal('helperBoardPickerModal')" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">전광판 보기</button>
@@ -398,11 +398,11 @@
     </div>
   </div>
 
-  <!-- MODAL 1B: 도우미 점수 입력 모달 (스크롤 없이 한눈에 들어오는 컴팩트 UI) -->
+  <!-- MODAL 1B: 도우미 점수 입력 모달 (상단 501 고정 + 이름 잘림 해결 + 해당경기 점수 표시) -->
   <div id="scoreModal" class="mobile-safe-modal-wrap fixed inset-0 bg-black/92 backdrop-blur-sm z-50 hidden items-center justify-center px-2 md:p-3 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[96vh] my-auto">
       <!-- 상단 바: 도우미 모드일 경우 [← 보드 선택] 버튼 표시 -->
-      <div class="px-3 py-2 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
+      <div class="px-3 py-2 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <button type="button" id="backToBoardPickerBtn" onclick="returnToHelperBoardPicker()" class="hidden px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/50 text-xs font-black shrink-0 transition">← 보드 선택</button>
           <span id="modalBoardDartIcon" class="flex items-center justify-center shrink-0"></span>
@@ -414,23 +414,23 @@
         <button type="button" onclick="closeScoreModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-black shrink-0">✕</button>
       </div>
 
-      <div class="p-2.5 md:p-3.5 overflow-y-auto space-y-2">
-        <!-- 현재 점수 현황판 (컴팩트) -->
-        <div class="grid grid-cols-11 items-center gap-1.5 bg-slate-950/90 p-2 rounded-xl border border-slate-800">
-          <div class="col-span-5 text-center py-1 px-1.5 rounded-lg border border-sky-500/30 bg-sky-500/5">
+      <div class="p-2.5 md:p-3.5 overflow-y-auto space-y-2 relative">
+        <!-- 현재 점수 현황판 (상단 고정으로 언제나 보임) -->
+        <div class="sticky top-0 z-10 grid grid-cols-11 items-center gap-1.5 bg-slate-950 p-2 rounded-xl border border-slate-700 shadow-lg">
+          <div class="col-span-5 text-center py-1 px-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10">
             <div id="modalHomeTeam" class="text-xs font-black text-sky-400 truncate">1반</div>
             <div id="modalHomeScore" class="font-score text-2xl md:text-3xl font-black text-white leading-tight">501</div>
             <div id="modalHomeStatus" class="text-[10px] text-slate-400">차감: 0점</div>
           </div>
           <div class="col-span-1 text-center font-score text-xl font-black text-slate-500">:</div>
-          <div class="col-span-5 text-center py-1 px-1.5 rounded-lg border border-rose-500/30 bg-rose-500/5">
+          <div class="col-span-5 text-center py-1 px-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10">
             <div id="modalAwayTeam" class="text-xs font-black text-rose-400 truncate">2반</div>
             <div id="modalAwayScore" class="font-score text-2xl md:text-3xl font-black text-white leading-tight">501</div>
             <div id="modalAwayStatus" class="text-[10px] text-slate-400">차감: 0점</div>
           </div>
         </div>
 
-        <!-- ① 선수 선택 (누적 점수 제거 -> 이름만 선명하게) -->
+        <!-- ① 선수 선택 (모바일 1열 배치로 이름 잘림 방지 + 해당 경기 득점 표시) -->
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="text-[11px] font-bold text-slate-300">① 방금 다트를 던진 선수</label>
@@ -439,11 +439,11 @@
           <div class="grid grid-cols-2 gap-1.5">
             <div class="bg-slate-950/70 p-1.5 rounded-xl border border-sky-500/20">
               <div id="homeRosterLabel" class="text-[10px] font-bold text-sky-400 mb-1 px-0.5 truncate">1반</div>
-              <div id="modalHomePlayers" class="grid grid-cols-2 gap-1"></div>
+              <div id="modalHomePlayers" class="grid grid-cols-1 sm:grid-cols-2 gap-1"></div>
             </div>
             <div class="bg-slate-950/70 p-1.5 rounded-xl border border-rose-500/20">
               <div id="awayRosterLabel" class="text-[10px] font-bold text-rose-400 mb-1 px-0.5 truncate">2반</div>
-              <div id="modalAwayPlayers" class="grid grid-cols-2 gap-1"></div>
+              <div id="modalAwayPlayers" class="grid grid-cols-1 sm:grid-cols-2 gap-1"></div>
             </div>
           </div>
         </div>
@@ -481,7 +481,7 @@
           </div>
         </div>
 
-        <!-- ③ 스페셜 이펙트 & 해트트릭 (한눈에 들어오도록 컴팩트 배치) -->
+        <!-- ③ 스페셜 이펙트 & 해트트릭 -->
         <div class="bg-gradient-to-r from-rose-950/50 via-amber-950/40 to-rose-950/50 p-2 rounded-xl border border-amber-500/40 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-black text-amber-300">🎉 전광판 스페셜 이펙트 & 팡파레</span>
@@ -498,7 +498,7 @@
           </div>
         </div>
 
-        <!-- ④ 라운드 종료 및 보드 관리 (접이식 또는 하단 컴팩트) -->
+        <!-- ④ 라운드 종료 및 보드 관리 -->
         <div class="pt-1.5 border-t border-slate-800 space-y-1.5">
           <div class="bg-emerald-950/35 border border-emerald-500/40 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
             <span class="text-[11px] font-black text-emerald-300">🏁 0점 미달 · 라운드 종료 승패 판정</span>
@@ -1253,6 +1253,7 @@
               });
               state.matchStats = mergedMatchStats;
               saveLocalState(); renderAll();
+              if (activeBoardIndex !== null && !document.getElementById('scoreModal').classList.contains('hidden')) renderScoreModalContent();
             } else syncFullMatchStatsOverwriteToCloud();
           }));
 
@@ -1698,7 +1699,7 @@
         guide.innerHTML = '방금 <span class="underline text-emerald-300">획득한 점수(0~180)</span> 입력';
         input.max = 180; input.placeholder = '예: 60'; quickRow.classList.remove('hidden'); quickRow.classList.add('grid');
       }
-      input.value = ''; input.focus();
+      input.value = '';
     };
 
     function getNextAlternatingPlayer(boardIdx, currentSide, currentIdx) {
@@ -1759,7 +1760,6 @@
           </button>`;
       }
       grid.innerHTML = html;
-
     }
 
     // 2단계: 선택한 보드의 집중 입력 화면 열기
@@ -1836,7 +1836,7 @@
       }
     }
 
-    // 도우미 입력창 선수 버튼: 성별 + 이름 + 해당 경기 득점(+점수) 컴팩트 표시
+    // 도우미 입력창 선수 버튼: 성별 + 이름(안 잘림) + 해당 경기 누적 득점(+점수) 표시
     function renderSelectablePlayerBtn(side, teamName, player, idx = 0) {
       const mStat = getMatchPlayerStat(player.id);
       const dispName = getDisplayPlayerName(player, idx), safeName = dispName.replace(/'/g, "\\'");
@@ -1845,11 +1845,15 @@
         ? (isSelected ? 'bg-sky-500 text-slate-950 border-sky-300 ring-2 ring-sky-300 font-black' : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700')
         : (isSelected ? 'bg-rose-500 text-white border-rose-300 ring-2 ring-rose-300 font-black' : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700');
       const genderTag = `<span class="text-[10px] px-1 rounded font-black shrink-0 ${isSelected ? 'bg-black/25 text-white' : (player.gender === 'M' ? 'bg-sky-500/20 text-sky-300' : 'bg-rose-500/20 text-rose-300')}">${player.gender === 'M' ? '남' : '여'}</span>`;
-      const ptsTag = `<span class="font-score text-[11px] font-black shrink-0 ml-auto ${isSelected ? (side === 'home' ? 'text-slate-950' : 'text-amber-200') : 'text-amber-400'}">+${mStat.points}</span>`;
-      return `<button type="button" onclick="selectThrower('${side}', '${teamName}', '${player.id}', '${safeName}', ${idx})" class="px-2 py-1.5 rounded-lg border text-left transition flex items-center justify-between gap-1 ${baseStyle}"><div class="flex items-center gap-1 min-w-0">${genderTag}<span class="text-xs md:text-sm font-black truncate">${dispName}</span></div>${ptsTag}</button>`;
+      const ptsTag = `<span class="font-score text-[11px] font-black shrink-0 ml-1 ${isSelected ? (side === 'home' ? 'text-slate-950' : 'text-amber-200') : 'text-amber-400'}">+${mStat.points}</span>`;
+      return `<button type="button" onclick="selectThrower('${side}', '${teamName}', '${player.id}', '${safeName}', ${idx})" class="px-2 py-1.5 rounded-lg border text-left transition flex items-center justify-between gap-1 ${baseStyle}"><div class="flex items-center gap-1.5 min-w-0">${genderTag}<span class="text-xs md:text-sm font-black truncate">${dispName}</span></div>${ptsTag}</button>`;
     }
-    
-    window.selectThrower = function(side, teamName, playerId, playerName, playerIndex = 0) { selectedPlayerInfo = { side, teamName, playerId, playerName, playerIndex }; renderScoreModalContent(); document.getElementById('turnScoreInput').focus(); };
+
+    // 선수 선택 시 강제 focus()를 제거해 스마트폰 화면이 아래로 자동 스크롤되는 현상 방지
+    window.selectThrower = function(side, teamName, playerId, playerName, playerIndex = 0) {
+      selectedPlayerInfo = { side, teamName, playerId, playerName, playerIndex };
+      renderScoreModalContent();
+    };
     window.quickAddScore = function(val) { if (!selectedPlayerInfo) { alert('먼저 방금 다트를 던진 선수를 선택해 주세요!'); return; } document.getElementById('turnScoreInput').value = val; submitTurnScore(); };
 
     window.submitTurnScore = async function() {
@@ -1891,7 +1895,7 @@
 
       board.history.push({ side, teamName, playerId, playerName, playerIndex: currentIdx, score: scoredThisTurn, appliedPoints, isBust });
       if (!board.winner) selectedPlayerInfo = getNextAlternatingPlayer(activeBoardIndex, side, currentIdx);
-      const inputEl = document.getElementById('turnScoreInput'); inputEl.value = ''; renderAll(); renderScoreModalContent(); inputEl.focus();
+      const inputEl = document.getElementById('turnScoreInput'); inputEl.value = ''; renderAll(); renderScoreModalContent();
 
       const syncTasks = [syncBoardToCloud(activeBoardIndex)];
       if (!isBust) syncTasks.push(syncPlayerDeltaBothToCloud(playerId, appliedPoints, 1));
