@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -33,6 +33,18 @@
     @keyframes ringExpand { 0% { transform: scale(0.4); opacity: 0.9; } 100% { transform: scale(2.4); opacity: 0; } }
     .animate-shout-box { animation: shoutPopIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards, shoutGlowPulse 1.1s infinite ease-in-out; }
     .animate-ring-wave { animation: ringExpand 1.4s ease-out infinite; }
+
+    /* 스마트폰 주소창·노치 안전 여백 확보 */
+    .mobile-safe-modal-wrap {
+      padding-top: max(2.75rem, env(safe-area-inset-top, 2.75rem));
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0.75rem));
+    }
+    @media (min-width: 768px) {
+      .mobile-safe-modal-wrap {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+      }
+    }
 
     /* 전체화면 전광판 모드: 노트북 1화면(100vh) 딱 맞춤 최적화 */
     body.scoreboard-only { height: 100vh !important; max-height: 100vh !important; overflow: hidden !important; }
@@ -341,14 +353,19 @@
     </div>
   </div>
 
-  <!-- MODAL 1: 도우미 점수 입력 모달 -->
-  <div id="scoreModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-2 md:p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[96vh]">
-      <div id="helperBoardSwitcher" class="hidden bg-slate-950 border-b border-slate-800 px-3 py-2 flex items-center justify-between gap-1.5 overflow-x-auto">
-        <div class="flex items-center gap-1" id="helperBoardTabList"></div>
-        <button type="button" onclick="closeScoreModal(); openRosterManagerModal();" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-black whitespace-nowrap">📋 우리반 명단 입력</button>
+  <!-- MODAL 1: 도우미 점수 입력 모달 (모바일 주소창 겹침 방지 safe-area 및 2줄 큰 보드 선택 그리드) -->
+  <div id="scoreModal" class="mobile-safe-modal-wrap fixed inset-0 bg-black/90 backdrop-blur-sm z-50 hidden items-start md:items-center justify-center px-2 md:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] md:max-h-[95vh] my-auto">
+      <!-- 스마트폰 터치 최적화 2줄 그리드 보드 선택기 -->
+      <div id="helperBoardSwitcher" class="hidden bg-slate-950 border-b border-slate-800 p-2.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-black text-cyan-300 flex items-center gap-1">📱 담당 보드 선택 (터치)</span>
+          <button type="button" onclick="closeScoreModal(); openRosterManagerModal();" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-black whitespace-nowrap">📋 우리반 명단 입력</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5" id="helperBoardTabList"></div>
       </div>
-      <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+
+      <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span id="modalBoardDartIcon" class="flex items-center justify-center shrink-0"></span>
           <div>
@@ -356,8 +373,9 @@
             <span id="modalRoundTitle" class="text-sm md:text-base font-black text-white">1라운드</span>
           </div>
         </div>
-        <button type="button" onclick="closeScoreModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+        <button type="button" onclick="closeScoreModal()" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-black">✕</button>
       </div>
+
       <div class="p-3.5 md:p-4 overflow-y-auto space-y-3">
         <div class="grid grid-cols-11 items-center gap-2 bg-slate-950/90 p-3 rounded-xl border border-slate-800">
           <div class="col-span-5 text-center p-2 rounded-lg border border-sky-500/30 bg-sky-500/5">
@@ -372,6 +390,7 @@
             <div id="modalAwayStatus" class="text-[11px] text-slate-400">남은 점수</div>
           </div>
         </div>
+
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="text-xs font-bold text-slate-300">① 방금 다트를 던진 선수</label>
@@ -388,6 +407,7 @@
             </div>
           </div>
         </div>
+
         <div class="bg-slate-950/95 p-3 rounded-xl border border-indigo-500/40 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold text-slate-300">② 점수 입력 방식:</span>
@@ -399,7 +419,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
             <div id="scoreInputGuideText" class="text-xs text-cyan-300 font-bold">전자다트 태블릿의 <span class="underline text-amber-300">줄어든 현재 점수</span>를 그대로 적으세요!</div>
             <div class="flex items-center gap-1.5 ml-auto">
-              <input id="turnScoreInput" type="number" min="0" max="501" placeholder="예: 441" class="w-28 text-right font-score text-xl font-black bg-slate-950 border-2 border-indigo-500/60 focus:border-amber-400 rounded-lg px-2.5 py-1 text-amber-300 outline-none" />
+              <input id="turnScoreInput" type="number" inputmode="numeric" min="0" max="501" placeholder="예: 441" class="w-28 text-right font-score text-xl font-black bg-slate-950 border-2 border-indigo-500/60 focus:border-amber-400 rounded-lg px-2.5 py-1 text-amber-300 outline-none" />
               <button type="button" onclick="submitTurnScore()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow-lg">적용 ✓</button>
             </div>
           </div>
@@ -425,6 +445,7 @@
             </button>
           </div>
         </div>
+
         <!-- 전광판 스페셜 이펙트 & 팡파레 송출 -->
         <div class="bg-gradient-to-r from-rose-950/50 via-amber-950/40 to-rose-950/50 p-3 rounded-xl border border-amber-500/40 space-y-2">
           <div class="flex items-center justify-between">
@@ -441,14 +462,28 @@
             </button>
           </div>
         </div>
-        <div class="pt-1 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onclick="resetSingleBoard(true)" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-800/80 text-rose-200 text-xs font-black border border-rose-500/50 shadow">🔄 보드 501 + 누적점수 리셋</button>
-            <button type="button" onclick="resetSingleBoard(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700">501만 리셋</button>
+
+        <!-- 라운드 종료(현재 점수 유지) 승리 판정 & 리셋 영역 -->
+        <div class="pt-2 border-t border-slate-800 space-y-2">
+          <div class="bg-emerald-950/35 border border-emerald-500/40 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs">
+              <div class="font-black text-emerald-300">🏁 0점 미달 · 라운드 종료 승패 판정</div>
+              <div class="text-[11px] text-slate-400">남은 점수를 그대로 유지하고 점수가 낮은 팀을 승리 확정합니다.</div>
+            </div>
+            <button type="button" onclick="finishByRoundLimit()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-black shadow-lg shrink-0 transition">
+              🏁 라운드 종료 승패 확정
+            </button>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="forceWin('home')" id="forceHomeWinBtn" class="px-3 py-1.5 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-300 border border-sky-500/40 text-xs font-bold">🏆 1반 승리 확정</button>
-            <button type="button" onclick="forceWin('away')" id="forceAwayWinBtn" class="px-3 py-1.5 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 text-xs font-bold">🏆 2반 승리 확정</button>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" onclick="resetSingleBoard(true)" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-800/80 text-rose-200 text-xs font-black border border-rose-500/50 shadow">🔄 보드 501 + 누적점수 리셋</button>
+              <button type="button" onclick="resetSingleBoard(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700">501만 리셋</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="forceWin('home', false)" id="forceHomeWinBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-300 border border-sky-500/40 text-xs font-bold">🏆 1반 승</button>
+              <button type="button" onclick="forceWin('away', false)" id="forceAwayWinBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 text-xs font-bold">🏆 2반 승</button>
+            </div>
           </div>
         </div>
       </div>
@@ -621,7 +656,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, updateDoc, increment, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     function getUnifiedDartIconHTML(sizeClass = 'w-7 h-7') {
       return `<svg viewBox="0 0 64 64" class="${sizeClass} shrink-0 drop-shadow" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#0f172a" stroke="#475569" stroke-width="2.5"/><circle cx="32" cy="32" r="24" fill="#f43f5e"/><circle cx="32" cy="32" r="18" fill="#f8fafc"/><circle cx="32" cy="32" r="12" fill="#f43f5e"/><circle cx="32" cy="32" r="6" fill="#f59e0b"/><path d="M51 13 L34 30" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/><polygon points="49,15 58,6 60,12 53,19" fill="#38bdf8"/><polygon points="49,15 58,6 52,4 45,11" fill="#0284c7"/></svg>`;
@@ -770,7 +805,7 @@
     }
 
     function buildDefaultBoards() {
-      return [0, 1, 2, 3, 4, 5].map(i => ({ id: i, matchId: i < 3 ? 'A' : 'B', roundIndex: i % 3, homeScore: 501, awayScore: 501, winner: null, history: [] }));
+      return [0, 1, 2, 3, 4, 5].map(i => ({ id: i, matchId: i < 3 ? 'A' : 'B', roundIndex: i % 3, homeScore: 501, awayScore: 501, winner: null, winReason: null, history: [] }));
     }
 
     let state = {
@@ -839,7 +874,6 @@
       if (isAutoCycling) startAutoCycleTimer();
     };
 
-    // 강당 노트북 전체화면 배율 미세 조정 & 토너먼트 대진표 배율 조정
     window.adjustWorkspaceZoom = function(delta) {
       workspaceZoomLevel = Math.max(0.7, Math.min(1.15, Math.round((workspaceZoomLevel + delta) * 100) / 100));
       const ws = document.getElementById('mainWorkspace');
@@ -1020,7 +1054,7 @@
       if (url) { const link = document.createElement('a'); link.download = `LUNCH_LEAGUE_501_QR_${label}.png`; link.href = url; link.click(); }
     };
 
-    // 스페셜 이펙트 송출 (targetMatchId 포함 -> 전광판 해당 경기 자동 포커스 전환)
+    // 스페셜 이펙트 송출
     window.triggerSpecialShoutout = async function(rawType) {
       if (activeBoardIndex === null) return;
       const type = String(rawType || '').trim().toUpperCase();
@@ -1157,9 +1191,19 @@
 
           unsubscribers.push(onSnapshot(doc(baseCol, 'player_stats'), (snap) => {
             if (snap.exists()) {
-              state.playerStats = snap.data().stats || {}; saveLocalState(); renderAll();
+              const incoming = snap.data().stats || {};
+              // 원자적 병합: 기존 로컬에 누적된 값이 서버 빈 값으로 순간 덮어써지지 않도록 보정
+              const mergedStats = { ...state.playerStats };
+              Object.keys(incoming).forEach(pid => {
+                mergedStats[pid] = {
+                  points: Math.max(0, Number(incoming[pid]?.points || 0)),
+                  turns: Math.max(0, Number(incoming[pid]?.turns || 0))
+                };
+              });
+              state.playerStats = mergedStats;
+              saveLocalState(); renderAll();
               if (!document.getElementById('leaderboardModal').classList.contains('hidden')) renderLeaderboard();
-            } else syncStatsToCloud();
+            } else syncFullStatsOverwriteToCloud();
           }));
 
           unsubscribers.push(onSnapshot(doc(baseCol, 'shoutout_event'), (snap) => {
@@ -1181,7 +1225,46 @@
       saveLocalState(); if (!isCloudConnected || !db) return;
       try { await setDoc(doc(db, 'dart_leagues', ROOM_ID, 'state_docs', `board_${boardIdx}`), { ...state.boards[boardIdx], updatedAt: Date.now() }); } catch (e) {}
     }
-    async function syncStatsToCloud() {
+
+    // 동시 입력 충돌 방지를 위한 원자적(Atomic increment) 개별 선수 점수 증감 동기화
+    async function syncSinglePlayerDeltaToCloud(playerId, deltaPoints, deltaTurns) {
+      saveLocalState();
+      if (!isCloudConnected || !db || !playerId) return;
+      const statsDocRef = doc(db, 'dart_leagues', ROOM_ID, 'state_docs', 'player_stats');
+      try {
+        await updateDoc(statsDocRef, {
+          [`stats.${playerId}.points`]: increment(deltaPoints),
+          [`stats.${playerId}.turns`]: increment(deltaTurns),
+          updatedAt: Date.now()
+        });
+      } catch (e) {
+        // 문서가 아직 없거나 필드가 미생성 상태면 merge로 안전 초기화
+        try {
+          const cur = getPlayerStat(playerId);
+          await setDoc(statsDocRef, {
+            stats: { [playerId]: { points: cur.points, turns: cur.turns } },
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {}
+      }
+    }
+
+    // 특정 선수 목록의 누적 점수를 0으로 초기화할 때만 해당 선수 키만 병합 리셋
+    async function syncResetSpecificPlayersToCloud(playerIds) {
+      saveLocalState();
+      if (!isCloudConnected || !db || !playerIds || playerIds.length === 0) return;
+      const partialStats = {};
+      playerIds.forEach(pid => { partialStats[pid] = { points: 0, turns: 0 }; });
+      try {
+        await setDoc(doc(db, 'dart_leagues', ROOM_ID, 'state_docs', 'player_stats'), {
+          stats: partialStats,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    // 전체 초기화 시에만 전체 덮어쓰기
+    async function syncFullStatsOverwriteToCloud() {
       saveLocalState(); if (!isCloudConnected || !db) return;
       try { await setDoc(doc(db, 'dart_leagues', ROOM_ID, 'state_docs', 'player_stats'), { stats: state.playerStats, updatedAt: Date.now() }); } catch (e) {}
     }
@@ -1236,7 +1319,10 @@
       navigator.clipboard.writeText(url).then(() => alert('접속 주소가 복사되었습니다!\n' + url));
     };
 
-    function getPlayerStat(playerId) { if (!state.playerStats[playerId]) state.playerStats[playerId] = { points: 0, turns: 0 }; return state.playerStats[playerId]; }
+    function getPlayerStat(playerId) {
+      if (!state.playerStats[playerId]) state.playerStats[playerId] = { points: 0, turns: 0 };
+      return state.playerStats[playerId];
+    }
     function getRoundLineup(classId, roundIndex) {
       const cls = state.classes[classId] || state.classes['c1'];
       return !cls ? [] : (roundIndex === 0 ? (cls.males || []) : roundIndex === 1 ? (cls.females || []) : (cls.mixed || []));
@@ -1314,8 +1400,9 @@
         return `<div class="player-pill flex items-center justify-between ${highlightCls} px-2.5 py-1.5 rounded-lg border text-xs md:text-sm transition"><div class="flex items-center gap-1.5 truncate">${genderDot}<span class="${isBlank ? 'text-slate-500 italic' : 'text-slate-100'} font-bold truncate">${dispName}</span></div><span class="player-pts font-score text-xs font-bold text-amber-400 ml-1">+${stat.points}</span></div>`;
       }).join('');
 
-      const actionTagHTML = isHomeWin ? `<span class="text-xs md:text-sm font-black text-sky-300 bg-sky-500/25 border border-sky-400/50 px-2.5 py-0.5 rounded-lg">🏆 ${homeCls.name} 승</span>`
-        : isAwayWin ? `<span class="text-xs md:text-sm font-black text-rose-300 bg-rose-500/25 border border-rose-400/50 px-2.5 py-0.5 rounded-lg">🏆 ${awayCls.name} 승</span>`
+      const winReasonSuffix = board.winReason === 'ROUND_END' ? ' (라운드종료)' : '';
+      const actionTagHTML = isHomeWin ? `<span class="text-xs md:text-sm font-black text-sky-300 bg-sky-500/25 border border-sky-400/50 px-2.5 py-0.5 rounded-lg">🏆 ${homeCls.name} 승${winReasonSuffix}</span>`
+        : isAwayWin ? `<span class="text-xs md:text-sm font-black text-rose-300 bg-rose-500/25 border border-rose-400/50 px-2.5 py-0.5 rounded-lg">🏆 ${awayCls.name} 승${winReasonSuffix}</span>`
         : isHelperAuthenticated ? `<span class="text-xs font-extrabold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 rounded-md">입력 ▸</span>`
         : `<span class="text-xs font-bold text-slate-400 bg-slate-800/80 border border-slate-700 px-2 py-0.5 rounded-md">🔒 도우미</span>`;
 
@@ -1408,12 +1495,27 @@
       const homeCls = state.classes[matchCfg.homeClassId] || state.classes['c1'], awayCls = state.classes[matchCfg.awayClassId] || state.classes['c2'];
       const rMeta = ROUND_META[board.roundIndex];
 
+      // 스마트폰 주소창 겹침 방지 3열 x 2줄 큰 버튼 그리드
       if (isHelperSingleMode) {
-        let tabsHtml = `<span class="text-[11px] font-black text-cyan-400 whitespace-nowrap mr-1">📱 보드:</span>`;
+        let tabsHtml = '';
         for (let bIdx = 0; bIdx < 6; bIdx++) {
           if (state.viewMode === 'FINAL' && bIdx >= 3) continue;
-          const clsStyle = bIdx === activeBoardIndex ? 'bg-cyan-500 text-slate-950 shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700';
-          tabsHtml += `<button type="button" onclick="switchHelperBoard(${bIdx})" class="px-2.5 py-1 rounded-lg text-xs font-black flex items-center gap-1 whitespace-nowrap ${clsStyle}">${getUnifiedDartIconHTML('w-4 h-4')}<span>${bIdx + 1}번</span></button>`;
+          const bObj = state.boards[bIdx];
+          const bMatchCfg = state.matches[bObj.matchId];
+          const bHome = (state.classes[bMatchCfg.homeClassId] || {}).name || '';
+          const bAway = (state.classes[bMatchCfg.awayClassId] || {}).name || '';
+          const isActive = bIdx === activeBoardIndex;
+          const clsStyle = isActive
+            ? 'bg-cyan-500 text-slate-950 border-cyan-300 ring-2 ring-cyan-300/60 shadow-lg'
+            : 'bg-slate-900 text-slate-200 hover:bg-slate-800 border-slate-700';
+          tabsHtml += `
+            <button type="button" onclick="switchHelperBoard(${bIdx})" class="py-2.5 px-2 rounded-xl border text-center transition active:scale-95 flex flex-col items-center justify-center gap-0.5 ${clsStyle}">
+              <div class="flex items-center gap-1 text-xs md:text-sm font-black">
+                ${getUnifiedDartIconHTML('w-4 h-4')}
+                <span>다트 ${bIdx + 1}번</span>
+              </div>
+              <div class="text-[10px] font-bold truncate max-w-full ${isActive ? 'text-slate-900' : 'text-slate-400'}">${bHome} vs ${bAway}</div>
+            </button>`;
         }
         document.getElementById('helperBoardTabList').innerHTML = tabsHtml;
       }
@@ -1422,15 +1524,15 @@
       document.getElementById('modalBoardBadge').textContent = `${state.viewMode === 'FINAL' ? '🏆 결승전' : `MATCH ${board.matchId}`} · 다트 ${activeBoardIndex + 1}번`;
       document.getElementById('modalRoundTitle').textContent = rMeta.title;
       document.getElementById('modalHomeTeam').textContent = homeCls.name; document.getElementById('modalHomeScore').textContent = board.homeScore;
-      document.getElementById('modalHomeStatus').textContent = board.winner === 'home' ? '🏆 승리 확정!' : `차감: ${501 - board.homeScore}점`;
+      document.getElementById('modalHomeStatus').textContent = board.winner === 'home' ? (board.winReason === 'ROUND_END' ? '🏆 라운드 종료 승리!' : '🏆 승리 확정!') : `차감: ${501 - board.homeScore}점`;
       document.getElementById('modalAwayTeam').textContent = awayCls.name; document.getElementById('modalAwayScore').textContent = board.awayScore;
-      document.getElementById('modalAwayStatus').textContent = board.winner === 'away' ? '🏆 승리 확정!' : `차감: ${501 - board.awayScore}점`;
+      document.getElementById('modalAwayStatus').textContent = board.winner === 'away' ? (board.winReason === 'ROUND_END' ? '🏆 라운드 종료 승리!' : '🏆 승리 확정!') : `차감: ${501 - board.awayScore}점`;
 
       const homeLineup = getRoundLineup(homeCls.id, board.roundIndex), awayLineup = getRoundLineup(awayCls.id, board.roundIndex);
       document.getElementById('homeRosterLabel').textContent = `${homeCls.name} 출전 선수 (${homeLineup.length}명)`;
       document.getElementById('awayRosterLabel').textContent = `${awayCls.name} 출전 선수 (${awayLineup.length}명)`;
-      document.getElementById('forceHomeWinBtn').textContent = `🏆 ${homeCls.name} 승리 확정`;
-      document.getElementById('forceAwayWinBtn').textContent = `🏆 ${awayCls.name} 승리 확정`;
+      document.getElementById('forceHomeWinBtn').textContent = `🏆 ${homeCls.name} 승`;
+      document.getElementById('forceAwayWinBtn').textContent = `🏆 ${awayCls.name} 승`;
       document.getElementById('modalHomePlayers').innerHTML = homeLineup.map((p, idx) => renderSelectablePlayerBtn('home', homeCls.name, p, idx)).join('');
       document.getElementById('modalAwayPlayers').innerHTML = awayLineup.map((p, idx) => renderSelectablePlayerBtn('away', awayCls.name, p, idx)).join('');
 
@@ -1484,7 +1586,7 @@
         nextRemaining = rawVal; appliedPoints = scoredThisTurn;
         if (side === 'home') board.homeScore = nextRemaining; else board.awayScore = nextRemaining;
         const pStat = getPlayerStat(playerId); pStat.points += appliedPoints; pStat.turns += 1;
-        if (nextRemaining === 0) board.winner = side;
+        if (nextRemaining === 0) { board.winner = side; board.winReason = 'ZERO_OUT'; }
       } else {
         if (rawVal > 180) { alert('0부터 180 사이의 유효한 획득 점수를 입력해 주세요.'); return; }
         scoredThisTurn = rawVal; nextRemaining = currentRemaining - rawVal;
@@ -1493,14 +1595,17 @@
           appliedPoints = rawVal;
           if (side === 'home') board.homeScore = nextRemaining; else board.awayScore = nextRemaining;
           const pStat = getPlayerStat(playerId); pStat.points += appliedPoints; pStat.turns += 1;
-          if (nextRemaining === 0) board.winner = side;
+          if (nextRemaining === 0) { board.winner = side; board.winReason = 'ZERO_OUT'; }
         }
       }
 
       board.history.push({ side, teamName, playerId, playerName, playerIndex: currentIdx, score: scoredThisTurn, appliedPoints, isBust });
       if (!board.winner) selectedPlayerInfo = getNextAlternatingPlayer(activeBoardIndex, side, currentIdx);
       const inputEl = document.getElementById('turnScoreInput'); inputEl.value = ''; renderAll(); renderScoreModalContent(); inputEl.focus();
-      await Promise.all([syncBoardToCloud(activeBoardIndex), syncStatsToCloud()]);
+
+      const syncTasks = [syncBoardToCloud(activeBoardIndex)];
+      if (!isBust) syncTasks.push(syncSinglePlayerDeltaToCloud(playerId, appliedPoints, 1));
+      await Promise.all(syncTasks);
     };
 
     window.undoLastTurn = async function() {
@@ -1512,12 +1617,15 @@
         if (last.side === 'home') board.homeScore += last.appliedPoints; else board.awayScore += last.appliedPoints;
         const pStat = getPlayerStat(last.playerId); pStat.points = Math.max(0, pStat.points - last.appliedPoints); pStat.turns = Math.max(0, pStat.turns - 1);
       }
-      board.winner = null;
+      board.winner = null; board.winReason = null;
       const matchCfg = state.matches[board.matchId], targetClsId = last.side === 'home' ? matchCfg.homeClassId : matchCfg.awayClassId;
       const lineup = getRoundLineup(targetClsId, board.roundIndex), foundIdx = lineup.findIndex(p => p.id === last.playerId);
       selectedPlayerInfo = { side: last.side, teamName: last.teamName, playerId: last.playerId, playerName: last.playerName, playerIndex: typeof last.playerIndex === 'number' ? last.playerIndex : (foundIdx >= 0 ? foundIdx : 0) };
       renderAll(); renderScoreModalContent();
-      await Promise.all([syncBoardToCloud(activeBoardIndex), syncStatsToCloud()]);
+
+      const syncTasks = [syncBoardToCloud(activeBoardIndex)];
+      if (!last.isBust) syncTasks.push(syncSinglePlayerDeltaToCloud(last.playerId, -last.appliedPoints, -1));
+      await Promise.all(syncTasks);
     };
 
     window.resetSingleBoard = async function(alsoResetPlayerStats = true) {
@@ -1533,23 +1641,61 @@
       const awayCls = state.classes[matchCfg.awayClassId] || state.classes['c2'];
       const homeLineup = getRoundLineup(homeCls.id, board.roundIndex);
       const awayLineup = getRoundLineup(awayCls.id, board.roundIndex);
+      const resetIds = [];
 
       if (alsoResetPlayerStats) {
         [...homeLineup, ...awayLineup].forEach(p => {
-          if (p && p.id) state.playerStats[p.id] = { points: 0, turns: 0 };
+          if (p && p.id) {
+            state.playerStats[p.id] = { points: 0, turns: 0 };
+            resetIds.push(p.id);
+          }
         });
       }
 
-      board.homeScore = 501; board.awayScore = 501; board.winner = null; board.history = [];
+      board.homeScore = 501; board.awayScore = 501; board.winner = null; board.winReason = null; board.history = [];
       selectedPlayerInfo = homeLineup[0] ? { side: 'home', teamName: homeCls.name, playerId: homeLineup[0].id, playerName: getDisplayPlayerName(homeLineup[0], 0), playerIndex: 0 } : null;
       renderAll(); renderScoreModalContent();
-      await Promise.all([syncBoardToCloud(activeBoardIndex), alsoResetPlayerStats ? syncStatsToCloud() : Promise.resolve()]);
+      await Promise.all([syncBoardToCloud(activeBoardIndex), alsoResetPlayerStats ? syncResetSpecificPlayersToCloud(resetIds) : Promise.resolve()]);
     };
 
-    window.forceWin = async function(side) {
+    // 0점 미달 시 라운드 종료(현재 점수 유지, 더 적은 점수가 승리) 판정 기능
+    window.finishByRoundLimit = async function() {
       if (activeBoardIndex === null) return;
-      const board = state.boards[activeBoardIndex]; board.winner = side;
-      if (side === 'home') board.homeScore = 0; else board.awayScore = 0;
+      const board = state.boards[activeBoardIndex];
+      const matchCfg = state.matches[board.matchId];
+      const homeCls = state.classes[matchCfg.homeClassId] || state.classes['c1'];
+      const awayCls = state.classes[matchCfg.awayClassId] || state.classes['c2'];
+
+      if (board.homeScore === board.awayScore) {
+        alert(`현재 두 팀의 남은 점수가 ${board.homeScore} : ${board.awayScore} 동점입니다!\n서든데스 추가 투구 진행 후 승패를 판정하거나 아래 팀 승리 버튼을 눌러주세요.`);
+        return;
+      }
+
+      const winnerSide = board.homeScore < board.awayScore ? 'home' : 'away';
+      const winnerName = winnerSide === 'home' ? homeCls.name : awayCls.name;
+      const confirmMsg = `라운드 종료로 현재 점수(${homeCls.name} ${board.homeScore} : ${awayCls.name} ${board.awayScore})를 그대로 유지한 채,\n남은 점수가 더 적은 [${winnerName}]의 승리로 확정하시겠습니까?`;
+      if (!confirm(confirmMsg)) return;
+
+      board.winner = winnerSide;
+      board.winReason = 'ROUND_END';
+      renderAll(); renderScoreModalContent();
+      await syncBoardToCloud(activeBoardIndex);
+    };
+
+    window.forceWin = async function(side, keepCurrentScore = false) {
+      if (activeBoardIndex === null) return;
+      const board = state.boards[activeBoardIndex];
+      const matchCfg = state.matches[board.matchId];
+      const targetCls = state.classes[side === 'home' ? matchCfg.homeClassId : matchCfg.awayClassId];
+      if (!confirm(`[${targetCls ? targetCls.name : ''}] 팀의 승리로 확정하시겠습니까?`)) return;
+
+      board.winner = side;
+      if (keepCurrentScore) {
+        board.winReason = 'ROUND_END';
+      } else {
+        board.winReason = 'ZERO_OUT';
+        if (side === 'home') board.homeScore = 0; else board.awayScore = 0;
+      }
       renderAll(); renderScoreModalContent(); await syncBoardToCloud(activeBoardIndex);
     };
 
@@ -1773,19 +1919,23 @@
       if (state.viewMode !== 'FINAL') state.matches.B = { homeClassId: bHome, awayClassId: bAway };
       const syncPromises = [syncMetaToCloud()];
       if (document.getElementById('resetScoresOnMatchApply').checked) {
-        state.boards.forEach((b, idx) => { b.homeScore = 501; b.awayScore = 501; b.winner = null; b.history = []; syncPromises.push(syncBoardToCloud(idx)); });
+        state.boards.forEach((b, idx) => { b.homeScore = 501; b.awayScore = 501; b.winner = null; b.winReason = null; b.history = []; syncPromises.push(syncBoardToCloud(idx)); });
       }
       if (document.getElementById('resetPlayerStatsOnMatchApply').checked) {
         const targetClassIds = state.viewMode === 'FINAL' ? [aHome, aAway] : [aHome, aAway, bHome, bAway];
+        const resetIds = [];
         targetClassIds.forEach(cid => {
           const cls = state.classes[cid];
           if (cls) {
             [...(cls.males || []), ...(cls.females || []), ...(cls.mixed || [])].forEach(p => {
-              if (p && p.id) state.playerStats[p.id] = { points: 0, turns: 0 };
+              if (p && p.id) {
+                state.playerStats[p.id] = { points: 0, turns: 0 };
+                resetIds.push(p.id);
+              }
             });
           }
         });
-        syncPromises.push(syncStatsToCloud());
+        syncPromises.push(syncResetSpecificPlayersToCloud(resetIds));
       }
       renderAll(); closeModal('matchSetupModal'); await Promise.all(syncPromises);
     };
@@ -1831,16 +1981,16 @@
     };
 
     window.resetPlayerStatsOnly = async function() {
-      state.playerStats = {}; renderAll(); renderLeaderboard(); await syncStatsToCloud();
+      state.playerStats = {}; renderAll(); renderLeaderboard(); await syncFullStatsOverwriteToCloud();
       alert('개인 누적 득점이 모두 0으로 초기화되었습니다.');
     };
     window.resetAllBoardsOnly = async function() {
       const alsoStats = confirm('현재 보드(6개) 점수를 501로 초기화하면서, 선수들의 누적 득점(+0)도 함께 초기화할까요?\n\n[확인] 보드 501 + 누적점수 모두 초기화\n[취소] 보드 501만 초기화 (누적점수 유지)');
       const promises = [];
-      state.boards.forEach((b, idx) => { b.homeScore = 501; b.awayScore = 501; b.winner = null; b.history = []; promises.push(syncBoardToCloud(idx)); });
+      state.boards.forEach((b, idx) => { b.homeScore = 501; b.awayScore = 501; b.winner = null; b.winReason = null; b.history = []; promises.push(syncBoardToCloud(idx)); });
       if (alsoStats) {
         state.playerStats = {};
-        promises.push(syncStatsToCloud());
+        promises.push(syncFullStatsOverwriteToCloud());
       }
       renderAll(); await Promise.all(promises);
       alert(alsoStats ? '현재 보드 점수와 선수 누적 득점이 모두 초기화되었습니다.' : '현재 보드 점수가 모두 501 : 501로 초기화되었습니다.');
@@ -1849,7 +1999,7 @@
       localStorage.removeItem(LOCAL_STORAGE_KEY);
       state = { classes: buildDefaultClasses(false), matches: { A: { homeClassId: 'c1', awayClassId: 'c2' }, B: { homeClassId: 'c3', awayClassId: 'c4' } }, boards: buildDefaultBoards(), playerStats: {}, viewMode: 'BOTH', customRosterMode: false };
       applyViewModeUI(); renderAll();
-      await Promise.all([syncMetaToCloud(), syncStatsToCloud(), ...state.boards.map((_, idx) => syncBoardToCloud(idx))]);
+      await Promise.all([syncMetaToCloud(), syncFullStatsOverwriteToCloud(), ...state.boards.map((_, idx) => syncBoardToCloud(idx))]);
       alert('전체 데이터가 초기 상태로 초기화되었습니다.');
     };
 
