@@ -1835,17 +1835,19 @@
       }
     }
 
-    // 도우미 입력창 선수 버튼: 누적 점수 제거 -> 성별 + 선수 이름만 크고 선명하게 표시
+    // 도우미 입력창 선수 버튼: 성별 + 이름 + 해당 경기 득점(+점수) 컴팩트 표시
     function renderSelectablePlayerBtn(side, teamName, player, idx = 0) {
+      const mStat = getMatchPlayerStat(player.id);
       const dispName = getDisplayPlayerName(player, idx), safeName = dispName.replace(/'/g, "\\'");
       const isSelected = selectedPlayerInfo && selectedPlayerInfo.playerId === player.id;
       const baseStyle = side === 'home'
         ? (isSelected ? 'bg-sky-500 text-slate-950 border-sky-300 ring-2 ring-sky-300 font-black' : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700')
         : (isSelected ? 'bg-rose-500 text-white border-rose-300 ring-2 ring-rose-300 font-black' : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700');
       const genderTag = `<span class="text-[10px] px-1 rounded font-black shrink-0 ${isSelected ? 'bg-black/25 text-white' : (player.gender === 'M' ? 'bg-sky-500/20 text-sky-300' : 'bg-rose-500/20 text-rose-300')}">${player.gender === 'M' ? '남' : '여'}</span>`;
-      return `<button type="button" onclick="selectThrower('${side}', '${teamName}', '${player.id}', '${safeName}', ${idx})" class="px-2 py-1.5 rounded-lg border text-left transition flex items-center gap-1.5 ${baseStyle}">${genderTag}<span class="text-xs md:text-sm font-black truncate">${dispName}</span></button>`;
+      const ptsTag = `<span class="font-score text-[11px] font-black shrink-0 ml-auto ${isSelected ? (side === 'home' ? 'text-slate-950' : 'text-amber-200') : 'text-amber-400'}">+${mStat.points}</span>`;
+      return `<button type="button" onclick="selectThrower('${side}', '${teamName}', '${player.id}', '${safeName}', ${idx})" class="px-2 py-1.5 rounded-lg border text-left transition flex items-center justify-between gap-1 ${baseStyle}"><div class="flex items-center gap-1 min-w-0">${genderTag}<span class="text-xs md:text-sm font-black truncate">${dispName}</span></div>${ptsTag}</button>`;
     }
-
+    
     window.selectThrower = function(side, teamName, playerId, playerName, playerIndex = 0) { selectedPlayerInfo = { side, teamName, playerId, playerName, playerIndex }; renderScoreModalContent(); document.getElementById('turnScoreInput').focus(); };
     window.quickAddScore = function(val) { if (!selectedPlayerInfo) { alert('먼저 방금 다트를 던진 선수를 선택해 주세요!'); return; } document.getElementById('turnScoreInput').value = val; submitTurnScore(); };
 
