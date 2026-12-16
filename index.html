@@ -1733,32 +1733,33 @@
           ? 'border-sky-500/50 bg-gradient-to-b from-sky-950/50 to-slate-950 hover:border-sky-400'
           : 'border-amber-500/50 bg-gradient-to-b from-amber-950/45 to-slate-950 hover:border-amber-400';
         const winStatus = bObj.winner === 'home'
-          ? `<span class="text-[10px] font-black text-sky-300">🏆 ${bHome} 승</span>`
+          ? `<span class="text-[11px] font-black text-sky-300 whitespace-nowrap">🏆 ${bHome} 승</span>`
           : bObj.winner === 'away'
-          ? `<span class="text-[10px] font-black text-rose-300">🏆 ${bAway} 승</span>`
-          : `<span class="font-score text-xs font-black text-amber-300">${bObj.homeScore} : ${bObj.awayScore}</span>`;
+          ? `<span class="text-[11px] font-black text-rose-300 whitespace-nowrap">🏆 ${bAway} 승</span>`
+          : `<span class="font-score text-xs font-black text-amber-300 whitespace-nowrap">${bObj.homeScore} : ${bObj.awayScore}</span>`;
 
         html += `
-          <button type="button" onclick="selectHelperBoardAndOpen(${bIdx})" class="p-3 rounded-2xl border-2 ${matchAccent} text-left transition active:scale-95 flex flex-col justify-between gap-2 shadow-lg">
-            <div class="flex items-center justify-between gap-1">
-              <div class="flex items-center gap-1.5">
-                ${getUnifiedDartIconHTML('w-6 h-6')}
-                <span class="text-base font-black text-white">다트 ${bIdx + 1}번</span>
+          <button type="button" onclick="selectHelperBoardAndOpen(${bIdx})" class="p-2.5 sm:p-3 rounded-2xl border-2 ${matchAccent} text-left transition active:scale-95 flex flex-col justify-between gap-2 shadow-lg">
+            <div class="flex items-center justify-between gap-1 w-full">
+              <div class="flex items-center gap-1 min-w-0">
+                ${getUnifiedDartIconHTML('w-4 h-4 sm:w-5 sm:h-5')}
+                <span class="text-sm sm:text-base font-black text-white whitespace-nowrap tracking-tight">다트 ${bIdx + 1}번</span>
               </div>
-              <span class="text-[10px] font-black px-1.5 py-0.5 rounded border ${rMeta.badgeStyle}">${rMeta.badge}</span>
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded border whitespace-nowrap shrink-0 ${rMeta.badgeStyle}">${rMeta.badge}</span>
             </div>
-            <div class="bg-slate-900/90 rounded-xl px-2.5 py-2 border border-slate-800 flex items-center justify-between gap-1">
+            <div class="bg-slate-900/90 rounded-xl px-2 py-1.5 border border-slate-800 flex items-center justify-between gap-1 w-full">
               <span class="text-xs font-black text-sky-300 truncate">${bHome}</span>
-              <span class="text-[10px] font-bold text-slate-500">VS</span>
-              <span class="text-xs font-black text-rose-400 truncate">${bAway}</span>
+              <span class="text-[10px] font-bold text-slate-500 shrink-0">VS</span>
+              <span class="text-xs font-black text-rose-400 truncate text-right">${bAway}</span>
             </div>
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="text-slate-400 font-bold">${state.viewMode === 'FINAL' ? 'FINAL' : `MATCH ${bObj.matchId}`}</span>
+            <div class="flex items-center justify-between text-[11px] w-full">
+              <span class="text-slate-400 font-bold whitespace-nowrap">${state.viewMode === 'FINAL' ? 'FINAL' : `MATCH ${bObj.matchId}`}</span>
               ${winStatus}
             </div>
           </button>`;
       }
       grid.innerHTML = html;
+
     }
 
     // 2단계: 선택한 보드의 집중 입력 화면 열기
