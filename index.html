@@ -36,8 +36,8 @@
 
     /* 스마트폰 주소창·노치 안전 여백 확보 */
     .mobile-safe-modal-wrap {
-      padding-top: max(2.75rem, env(safe-area-inset-top, 2.75rem));
-      padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0.75rem));
+      padding-top: max(1.5rem, env(safe-area-inset-top, 1.5rem));
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0.5rem));
     }
     @media (min-width: 768px) {
       .mobile-safe-modal-wrap {
@@ -181,7 +181,7 @@
       <button type="button" onclick="openBracketModal()" class="px-2.5 py-1.5 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 text-purple-200 border border-purple-400/50 text-xs font-black flex items-center gap-1 shadow-sm transition">🗓️ 토너먼트 대진표</button>
       <button type="button" onclick="openMatchHistoryModal()" class="px-2.5 py-1.5 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/50 text-xs font-black flex items-center gap-1 shadow-sm transition">📜 경기 결과 기록실 <span id="historyCountBadge" class="px-1.5 py-0.2 rounded-full bg-teal-500/30 text-teal-100 text-[10px]">0</span></button>
       <button type="button" onclick="openShareModal()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold flex items-center gap-1 transition">🔗 링크 · QR 공유</button>
-      <button type="button" onclick="requireHelperAuth(() => openHelperSingleMode(0))" class="px-2.5 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/40 text-xs font-bold flex items-center gap-1 transition">🔐 도우미 1보드 모드</button>
+      <button type="button" onclick="requireHelperAuth(() => openHelperBoardPicker())" class="px-2.5 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/40 text-xs font-bold flex items-center gap-1 transition">🔐 도우미 1보드 모드</button>
       <button type="button" onclick="requireHelperAuth(() => openRosterManagerModal())" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center gap-1 transition">📋 팀 · 명단 관리</button>
       <button type="button" onclick="requireHelperAuth(() => openMatchSetupModal())" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1 shadow-md transition">⚔️ 대진 선택</button>
       <button type="button" onclick="openLeaderboardModal()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold flex items-center gap-1 transition">🏆 대회 개인 순위</button>
@@ -375,132 +375,146 @@
     </div>
   </div>
 
-  <!-- MODAL 1: 도우미 점수 입력 모달 -->
-  <div id="scoreModal" class="mobile-safe-modal-wrap fixed inset-0 bg-black/90 backdrop-blur-sm z-50 hidden items-start md:items-center justify-center px-2 md:p-4 overflow-y-auto">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] md:max-h-[95vh] my-auto">
-      <div id="helperBoardSwitcher" class="hidden bg-slate-950 border-b border-slate-800 p-2.5 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-black text-cyan-300 flex items-center gap-1">📱 담당 보드 선택 (터치)</span>
-          <button type="button" onclick="closeScoreModal(); openRosterManagerModal();" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-black whitespace-nowrap">📋 우리반 명단 입력</button>
-        </div>
-        <div class="grid grid-cols-3 gap-1.5" id="helperBoardTabList"></div>
-      </div>
-
-      <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+  <!-- MODAL 1A: 도우미 1보드 모드 - 1단계: 다트 보드 선택 화면 -->
+  <div id="helperBoardPickerModal" class="mobile-safe-modal-wrap fixed inset-0 bg-black/92 backdrop-blur-md z-50 hidden items-center justify-center px-3 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col my-auto">
+      <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <span id="modalBoardDartIcon" class="flex items-center justify-center shrink-0"></span>
+          <span class="text-lg">📱</span>
           <div>
-            <span id="modalBoardBadge" class="text-xs font-black px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 mr-1.5">MATCH A · 다트 1번</span>
-            <span id="modalRoundTitle" class="text-sm md:text-base font-black text-white">1라운드</span>
+            <h2 class="text-base font-black text-white">도우미 담당 다트 보드 선택</h2>
+            <p class="text-[11px] text-slate-400">점수를 기록할 다트 보드 번호를 터치하세요.</p>
           </div>
         </div>
-        <button type="button" onclick="closeScoreModal()" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-black">✕</button>
+        <button type="button" onclick="closeModal('helperBoardPickerModal')" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-black">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="helperPickerGrid" class="grid grid-cols-2 gap-2.5"></div>
+        <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
+          <button type="button" onclick="closeModal('helperBoardPickerModal'); openRosterManagerModal();" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-black transition">📋 우리반 대표 명단 입력하기</button>
+          <button type="button" onclick="closeModal('helperBoardPickerModal')" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">전광판 보기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1B: 도우미 점수 입력 모달 (스크롤 없이 한눈에 들어오는 컴팩트 UI) -->
+  <div id="scoreModal" class="mobile-safe-modal-wrap fixed inset-0 bg-black/92 backdrop-blur-sm z-50 hidden items-center justify-center px-2 md:p-3 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[96vh] my-auto">
+      <!-- 상단 바: 도우미 모드일 경우 [← 보드 선택] 버튼 표시 -->
+      <div class="px-3 py-2 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button type="button" id="backToBoardPickerBtn" onclick="returnToHelperBoardPicker()" class="hidden px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/50 text-xs font-black shrink-0 transition">← 보드 선택</button>
+          <span id="modalBoardDartIcon" class="flex items-center justify-center shrink-0"></span>
+          <div class="truncate">
+            <span id="modalBoardBadge" class="text-[11px] font-black px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 mr-1">MATCH A · 다트 1번</span>
+            <span id="modalRoundTitle" class="text-xs md:text-sm font-black text-white">1라운드</span>
+          </div>
+        </div>
+        <button type="button" onclick="closeScoreModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-black shrink-0">✕</button>
       </div>
 
-      <div class="p-3.5 md:p-4 overflow-y-auto space-y-3">
-        <div class="grid grid-cols-11 items-center gap-2 bg-slate-950/90 p-3 rounded-xl border border-slate-800">
-          <div class="col-span-5 text-center p-2 rounded-lg border border-sky-500/30 bg-sky-500/5">
-            <div id="modalHomeTeam" class="text-xs md:text-sm font-black text-sky-400">1반</div>
-            <div id="modalHomeScore" class="font-score text-3xl md:text-4xl font-black text-white my-0.5">501</div>
-            <div id="modalHomeStatus" class="text-[11px] text-slate-400">남은 점수</div>
+      <div class="p-2.5 md:p-3.5 overflow-y-auto space-y-2">
+        <!-- 현재 점수 현황판 (컴팩트) -->
+        <div class="grid grid-cols-11 items-center gap-1.5 bg-slate-950/90 p-2 rounded-xl border border-slate-800">
+          <div class="col-span-5 text-center py-1 px-1.5 rounded-lg border border-sky-500/30 bg-sky-500/5">
+            <div id="modalHomeTeam" class="text-xs font-black text-sky-400 truncate">1반</div>
+            <div id="modalHomeScore" class="font-score text-2xl md:text-3xl font-black text-white leading-tight">501</div>
+            <div id="modalHomeStatus" class="text-[10px] text-slate-400">차감: 0점</div>
           </div>
-          <div class="col-span-1 text-center font-score text-2xl font-black text-slate-500">:</div>
-          <div class="col-span-5 text-center p-2 rounded-lg border border-rose-500/30 bg-rose-500/5">
-            <div id="modalAwayTeam" class="text-xs md:text-sm font-black text-rose-400">2반</div>
-            <div id="modalAwayScore" class="font-score text-3xl md:text-4xl font-black text-white my-0.5">501</div>
-            <div id="modalAwayStatus" class="text-[11px] text-slate-400">남은 점수</div>
+          <div class="col-span-1 text-center font-score text-xl font-black text-slate-500">:</div>
+          <div class="col-span-5 text-center py-1 px-1.5 rounded-lg border border-rose-500/30 bg-rose-500/5">
+            <div id="modalAwayTeam" class="text-xs font-black text-rose-400 truncate">2반</div>
+            <div id="modalAwayScore" class="font-score text-2xl md:text-3xl font-black text-white leading-tight">501</div>
+            <div id="modalAwayStatus" class="text-[10px] text-slate-400">차감: 0점</div>
           </div>
         </div>
 
+        <!-- ① 선수 선택 (누적 점수 제거 -> 이름만 선명하게) -->
         <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-bold text-slate-300">① 방금 다트를 던진 선수 <span class="text-[11px] text-slate-400 font-normal">(괄호 안은 대회 전체 누적)</span></label>
-            <span id="selectedPlayerNotice" class="text-xs font-bold text-emerald-400">선택됨: 없음</span>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[11px] font-bold text-slate-300">① 방금 다트를 던진 선수</label>
+            <span id="selectedPlayerNotice" class="text-[11px] font-black text-emerald-400">선택됨: 없음</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="bg-slate-950/70 p-2 rounded-xl border border-sky-500/20">
-              <div id="homeRosterLabel" class="text-[11px] font-bold text-sky-400 mb-1.5 px-1">1반 출전 선수</div>
-              <div id="modalHomePlayers" class="grid grid-cols-2 gap-1.5"></div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <div class="bg-slate-950/70 p-1.5 rounded-xl border border-sky-500/20">
+              <div id="homeRosterLabel" class="text-[10px] font-bold text-sky-400 mb-1 px-0.5 truncate">1반</div>
+              <div id="modalHomePlayers" class="grid grid-cols-2 gap-1"></div>
             </div>
-            <div class="bg-slate-950/70 p-2 rounded-xl border border-rose-500/20">
-              <div id="awayRosterLabel" class="text-[11px] font-bold text-rose-400 mb-1.5 px-1">2반 출전 선수</div>
-              <div id="modalAwayPlayers" class="grid grid-cols-2 gap-1.5"></div>
+            <div class="bg-slate-950/70 p-1.5 rounded-xl border border-rose-500/20">
+              <div id="awayRosterLabel" class="text-[10px] font-bold text-rose-400 mb-1 px-0.5 truncate">2반</div>
+              <div id="modalAwayPlayers" class="grid grid-cols-2 gap-1"></div>
             </div>
           </div>
         </div>
 
-        <div class="bg-slate-950/95 p-3 rounded-xl border border-indigo-500/40 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-300">② 점수 입력 방식:</span>
-            <div class="grid grid-cols-2 gap-1 bg-slate-900 p-1 rounded-lg border border-slate-700 text-[11px] font-black">
-              <button type="button" id="modeRemainingBtn" onclick="setScoreInputMode('REMAINING')" class="px-2.5 py-1 rounded bg-indigo-600 text-white shadow">📉 남은 점수 그대로</button>
-              <button type="button" id="modeScoredBtn" onclick="setScoreInputMode('SCORED')" class="px-2.5 py-1 rounded text-slate-400 hover:text-white">➕ 획득 점수 직접 입력</button>
+        <!-- ② 점수 입력 박스 -->
+        <div class="bg-slate-950/95 p-2 rounded-xl border border-indigo-500/40 space-y-1.5">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[11px] font-bold text-slate-300">② 입력 방식:</span>
+            <div class="grid grid-cols-2 gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-700 text-[10px] font-black">
+              <button type="button" id="modeRemainingBtn" onclick="setScoreInputMode('REMAINING')" class="px-2 py-1 rounded bg-indigo-600 text-white shadow">📉 남은 점수</button>
+              <button type="button" id="modeScoredBtn" onclick="setScoreInputMode('SCORED')" class="px-2 py-1 rounded text-slate-400 hover:text-white">➕ 획득 점수</button>
             </div>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
-            <div id="scoreInputGuideText" class="text-xs text-cyan-300 font-bold">전자다트 태블릿의 <span class="underline text-amber-300">줄어든 현재 점수</span>를 그대로 적으세요!</div>
-            <div class="flex items-center gap-1.5 ml-auto">
-              <input id="turnScoreInput" type="number" inputmode="numeric" min="0" max="501" placeholder="예: 441" class="w-28 text-right font-score text-xl font-black bg-slate-950 border-2 border-indigo-500/60 focus:border-amber-400 rounded-lg px-2.5 py-1 text-amber-300 outline-none" />
-              <button type="button" onclick="submitTurnScore()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow-lg">적용 ✓</button>
+          <div class="flex items-center justify-between gap-2 bg-slate-900/90 px-2.5 py-1.5 rounded-xl border border-slate-800">
+            <div id="scoreInputGuideText" class="text-[11px] text-cyan-300 font-bold leading-snug">태블릿의 <span class="underline text-amber-300">남은 점수</span> 그대로 입력</div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <input id="turnScoreInput" type="number" inputmode="numeric" min="0" max="501" placeholder="예: 441" class="w-24 text-right font-score text-lg font-black bg-slate-950 border-2 border-indigo-500/60 focus:border-amber-400 rounded-lg px-2 py-1 text-amber-300 outline-none" />
+              <button type="button" onclick="submitTurnScore()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs md:text-sm shadow-lg">적용 ✓</button>
             </div>
           </div>
-          <div id="quickScoreButtonsRow" class="hidden grid-cols-4 sm:grid-cols-8 gap-1.5">
-            <button type="button" onclick="quickAddScore(20)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">20</button>
-            <button type="button" onclick="quickAddScore(40)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">40</button>
-            <button type="button" onclick="quickAddScore(45)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">45</button>
-            <button type="button" onclick="quickAddScore(60)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-slate-700">60</button>
-            <button type="button" onclick="quickAddScore(80)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-slate-700">80</button>
-            <button type="button" onclick="quickAddScore(100)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700">100</button>
-            <button type="button" onclick="quickAddScore(140)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700">140</button>
-            <button type="button" onclick="quickAddScore(180)" class="py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800/70 text-xs font-black text-rose-300 border border-rose-700/60">180!</button>
+          <div id="quickScoreButtonsRow" class="hidden grid-cols-4 sm:grid-cols-8 gap-1">
+            <button type="button" onclick="quickAddScore(20)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">20</button>
+            <button type="button" onclick="quickAddScore(40)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">40</button>
+            <button type="button" onclick="quickAddScore(45)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">45</button>
+            <button type="button" onclick="quickAddScore(60)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-slate-700">60</button>
+            <button type="button" onclick="quickAddScore(80)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-slate-700">80</button>
+            <button type="button" onclick="quickAddScore(100)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700">100</button>
+            <button type="button" onclick="quickAddScore(140)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700">140</button>
+            <button type="button" onclick="quickAddScore(180)" class="py-1 rounded bg-rose-900/60 hover:bg-rose-800/70 text-xs font-black text-rose-300 border border-rose-700/60">180!</button>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/95 px-3 py-2.5 rounded-xl border border-amber-500/40 shadow-inner">
-            <div class="flex flex-col min-w-0 flex-1">
-              <span class="text-[11px] font-bold text-slate-400">📌 방금 적용된 직전 기록</span>
-              <span id="modalLastLog" class="text-xs md:text-sm text-amber-300 font-black truncate mt-0.5">아직 입력된 기록이 없습니다.</span>
-            </div>
-            <button type="button" onclick="undoLastTurn()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs md:text-sm font-black shadow-md flex items-center gap-1.5 shrink-0 transition">
-              <span>↩</span>
-              <span>직전 점수 취소</span>
-            </button>
+          <!-- 직전 기록 & 취소 버튼 (한 줄 압축) -->
+          <div class="flex items-center justify-between gap-2 bg-slate-900/95 px-2.5 py-1.5 rounded-lg border border-amber-500/40">
+            <span id="modalLastLog" class="text-[11px] text-amber-300 font-bold truncate flex-1">아직 입력된 기록이 없습니다.</span>
+            <button type="button" onclick="undoLastTurn()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-[11px] font-black shadow shrink-0 transition">↩ 직전 취소</button>
           </div>
         </div>
 
-        <div class="bg-gradient-to-r from-rose-950/50 via-amber-950/40 to-rose-950/50 p-3 rounded-xl border border-amber-500/40 space-y-2">
+        <!-- ③ 스페셜 이펙트 & 해트트릭 (한눈에 들어오도록 컴팩트 배치) -->
+        <div class="bg-gradient-to-r from-rose-950/50 via-amber-950/40 to-rose-950/50 p-2 rounded-xl border border-amber-500/40 space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-amber-300">🎉 전광판 스페셜 이펙트 & 팡파레 송출</span>
-            <span class="text-[11px] text-amber-200/80">※ 송출 시 전광판이 이 경기로 자동 전환됩니다</span>
+            <span class="text-[11px] font-black text-amber-300">🎉 전광판 스페셜 이펙트 & 팡파레</span>
+            <span class="text-[10px] text-amber-200/80">터치 즉시 전광판 송출</span>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="triggerSpecialShoutout('BULL')" class="py-2 px-2 rounded-xl bg-gradient-to-b from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-black text-xs md:text-sm shadow-lg active:scale-95 flex flex-col items-center justify-center gap-0.5"><span class="text-base">🎯</span><span>BULL 명중!</span></button>
-            <button type="button" onclick="triggerSpecialShoutout('TRIPLE20')" class="py-2 px-2 rounded-xl bg-gradient-to-b from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-xs md:text-sm shadow-lg active:scale-95 flex flex-col items-center justify-center gap-0.5"><span class="text-base">🔥</span><span>TRIPLE 20!</span></button>
-            <button type="button" onclick="triggerSpecialShoutout('TON180')" class="py-2 px-2 rounded-xl bg-gradient-to-b from-purple-600 to-indigo-700 hover:from-purple-500 hover:to-indigo-600 text-white font-black text-xs md:text-sm shadow-lg active:scale-95 flex flex-col items-center justify-center gap-0.5"><span class="text-base">👑</span><span>180 TON!</span></button>
-            <button type="button" onclick="triggerSpecialShoutout('HATTRICK')" class="col-span-3 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:from-emerald-400 hover:via-teal-300 hover:to-amber-300 text-slate-950 font-black text-base md:text-lg shadow-xl shadow-emerald-500/20 border-2 border-white/40 active:scale-[0.98] flex items-center justify-center gap-2 transition">
-              <span class="text-xl md:text-2xl">🎩</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="triggerSpecialShoutout('BULL')" class="py-1.5 px-1.5 rounded-lg bg-gradient-to-b from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-black text-xs shadow active:scale-95 flex items-center justify-center gap-1"><span>🎯</span><span>BULL!</span></button>
+            <button type="button" onclick="triggerSpecialShoutout('TRIPLE20')" class="py-1.5 px-1.5 rounded-lg bg-gradient-to-b from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-xs shadow active:scale-95 flex items-center justify-center gap-1"><span>🔥</span><span>TRIPLE 20</span></button>
+            <button type="button" onclick="triggerSpecialShoutout('TON180')" class="py-1.5 px-1.5 rounded-lg bg-gradient-to-b from-purple-600 to-indigo-700 hover:from-purple-500 hover:to-indigo-600 text-white font-black text-xs shadow active:scale-95 flex items-center justify-center gap-1"><span>👑</span><span>180 TON</span></button>
+            <button type="button" onclick="triggerSpecialShoutout('HATTRICK')" class="col-span-3 py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:from-emerald-400 hover:via-teal-300 hover:to-amber-300 text-slate-950 font-black text-sm md:text-base shadow-lg border border-white/40 active:scale-[0.98] flex items-center justify-center gap-1.5 transition">
+              <span class="text-lg">🎩</span>
               <span class="tracking-tight">HAT TRICK! (해트트릭 · 불 3연속 명중!)</span>
             </button>
           </div>
         </div>
 
-        <div class="pt-2 border-t border-slate-800 space-y-2">
-          <div class="bg-emerald-950/35 border border-emerald-500/40 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs">
-              <div class="font-black text-emerald-300">🏁 0점 미달 · 라운드 종료 승패 판정</div>
-              <div class="text-[11px] text-slate-400">남은 점수를 그대로 유지하고 점수가 낮은 팀을 승리 확정합니다.</div>
-            </div>
-            <button type="button" onclick="finishByRoundLimit()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-black shadow-lg shrink-0 transition">
+        <!-- ④ 라운드 종료 및 보드 관리 (접이식 또는 하단 컴팩트) -->
+        <div class="pt-1.5 border-t border-slate-800 space-y-1.5">
+          <div class="bg-emerald-950/35 border border-emerald-500/40 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-black text-emerald-300">🏁 0점 미달 · 라운드 종료 승패 판정</span>
+            <button type="button" onclick="finishByRoundLimit()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-[11px] font-black shadow shrink-0 transition">
               🏁 라운드 종료 승패 확정
             </button>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <button type="button" onclick="resetSingleBoard(true)" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-800/80 text-rose-200 text-xs font-black border border-rose-500/50 shadow" title="대회 전체 누적 득점은 유지됩니다">🔄 보드 501 + 이번경기(+0) 리셋</button>
-              <button type="button" onclick="resetSingleBoard(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700">501만 리셋</button>
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1 flex-wrap">
+              <button type="button" onclick="resetSingleBoard(true)" class="px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-800/80 text-rose-200 text-[11px] font-black border border-rose-500/50" title="대회 전체 누적 득점은 유지됩니다">🔄 보드 501 + 이번경기(+0) 리셋</button>
+              <button type="button" onclick="resetSingleBoard(false)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold border border-slate-700">501만 리셋</button>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="forceWin('home', false)" id="forceHomeWinBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-300 border border-sky-500/40 text-xs font-bold">🏆 1반 승</button>
-              <button type="button" onclick="forceWin('away', false)" id="forceAwayWinBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 text-xs font-bold">🏆 2반 승</button>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="forceWin('home', false)" id="forceHomeWinBtn" class="px-2 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-300 border border-sky-500/40 text-[11px] font-bold">🏆 1반 승</button>
+              <button type="button" onclick="forceWin('away', false)" id="forceAwayWinBtn" class="px-2 py-1 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 text-[11px] font-bold">🏆 2반 승</button>
             </div>
           </div>
         </div>
@@ -830,9 +844,9 @@
       classes: buildDefaultClasses(false),
       matches: { A: { homeClassId: 'c1', awayClassId: 'c2' }, B: { homeClassId: 'c3', awayClassId: 'c4' } },
       boards: buildDefaultBoards(),
-      playerStats: {},    // 대회 전체 누적 득점 (다음 경기로 넘어가도 유지)
-      matchStats: {},     // 이번 경기 득점 (전광판 보드 표시용, 새 경기 시 0으로 초기화)
-      matchHistory: [],   // 저장된 경기 결과 기록실 아카이브
+      playerStats: {},
+      matchStats: {},
+      matchHistory: [],
       viewMode: 'BOTH', customRosterMode: false
     };
 
@@ -1055,7 +1069,7 @@
         tabHelper.className = 'py-2 px-3 rounded-lg text-xs font-black bg-cyan-600 text-white shadow';
         tabBoard.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
         desc.textContent = '🔐 도우미·반대표 학생용 입력 화면 QR'; desc.className = 'text-sm font-black text-cyan-300';
-        hint.textContent = '스캔 후 비밀번호(3895)를 입력하면 점수 입력 및 자기 반 명단 입력이 가능합니다.';
+        hint.textContent = '스캔 후 비밀번호(3895)를 입력하면 담당 보드를 선택해 점수 입력 및 명단 입력이 가능합니다.';
       }
       renderQrCode();
     };
@@ -1194,6 +1208,7 @@
               if (data.viewMode && !isAutoCycling) state.viewMode = data.viewMode;
               if (typeof data.customRosterMode === 'boolean') state.customRosterMode = data.customRosterMode;
               saveLocalState(); applyViewModeUI(); renderAll();
+              if (!document.getElementById('helperBoardPickerModal').classList.contains('hidden')) renderHelperBoardPicker();
               if (!document.getElementById('rosterManagerModal').classList.contains('hidden')) {
                 renderClassTabs(); renderClassRosterForm(window.selectedRosterClass);
               }
@@ -1204,12 +1219,12 @@
             unsubscribers.push(onSnapshot(doc(baseCol, `board_${i}`), (snap) => {
               if (snap.exists()) {
                 state.boards[i] = snap.data(); saveLocalState(); renderAll();
+                if (!document.getElementById('helperBoardPickerModal').classList.contains('hidden')) renderHelperBoardPicker();
                 if (activeBoardIndex === i && !document.getElementById('scoreModal').classList.contains('hidden')) renderScoreModalContent();
               } else syncBoardToCloud(i);
             }));
           }
 
-          // 대회 전체 누적 득점 구독
           unsubscribers.push(onSnapshot(doc(baseCol, 'player_stats'), (snap) => {
             if (snap.exists()) {
               const incoming = snap.data().stats || {};
@@ -1226,7 +1241,6 @@
             } else syncFullStatsOverwriteToCloud();
           }));
 
-          // 이번 경기 득점 구독
           unsubscribers.push(onSnapshot(doc(baseCol, 'match_stats'), (snap) => {
             if (snap.exists()) {
               const incoming = snap.data().stats || {};
@@ -1239,11 +1253,9 @@
               });
               state.matchStats = mergedMatchStats;
               saveLocalState(); renderAll();
-              if (activeBoardIndex !== null && !document.getElementById('scoreModal').classList.contains('hidden')) renderScoreModalContent();
             } else syncFullMatchStatsOverwriteToCloud();
           }));
 
-          // 경기 결과 기록실(아카이브) 구독
           unsubscribers.push(onSnapshot(doc(baseCol, 'match_history'), (snap) => {
             if (snap.exists()) {
               const data = snap.data();
@@ -1274,7 +1286,6 @@
       try { await setDoc(doc(db, 'dart_leagues', ROOM_ID, 'state_docs', `board_${boardIdx}`), { ...state.boards[boardIdx], updatedAt: Date.now() }); } catch (e) {}
     }
 
-    // 대회 전체 누적 + 이번 경기 득점 동시 원자적(Atomic increment) 동기화
     async function syncPlayerDeltaBothToCloud(playerId, deltaPoints, deltaTurns) {
       saveLocalState();
       if (!isCloudConnected || !db || !playerId) return;
@@ -1336,7 +1347,6 @@
       if (badge) badge.textContent = (state.matchHistory || []).length;
     }
 
-    // 경기 결과 아카이브 저장
     window.saveMatchResultToArchive = async function(matchKey) {
       const matchCfg = state.matches[matchKey];
       if (!matchCfg) return;
@@ -1545,12 +1555,10 @@
       navigator.clipboard.writeText(url).then(() => alert('접속 주소가 복사되었습니다!\n' + url));
     };
 
-    // 대회 전체 누적 득점 조회
     function getPlayerStat(playerId) {
       if (!state.playerStats[playerId]) state.playerStats[playerId] = { points: 0, turns: 0 };
       return state.playerStats[playerId];
     }
-    // 이번 경기 득점 조회 (전광판 보드 표시용)
     function getMatchPlayerStat(playerId) {
       if (!state.matchStats[playerId]) state.matchStats[playerId] = { points: 0, turns: 0 };
       return state.matchStats[playerId];
@@ -1630,7 +1638,6 @@
           }).join('')}</div>`
         : `<div class="live-log-row px-3 py-1 rounded-xl border border-slate-800/80 bg-slate-900/50 flex items-center justify-center text-xs text-slate-500 font-medium">${isHelperAuthenticated ? '투구 대기 중 · 터치하여 입력' : 'LIVE 실시간 관전 중'}</div>`;
 
-      // 보드 하단 선수 목록에는 "이번 경기 득점(matchStats)" 표시
       const renderPlayerMiniList = (players) => players.map((p, idx) => {
         const mStat = getMatchPlayerStat(p.id), dispName = getDisplayPlayerName(p, idx), isBlank = !p.name || !p.name.trim();
         const highlightCls = (lastTurn && lastTurn.playerId === p.id) ? 'border-amber-400/75 bg-amber-500/15' : 'border-slate-800/90 bg-slate-900/95';
@@ -1645,7 +1652,7 @@
         : `<span class="text-xs font-bold text-slate-400 bg-slate-800/80 border border-slate-700 px-2 py-0.5 rounded-md">🔒 도우미</span>`;
 
       return `
-        <div onclick="requireHelperAuth(() => openScoreModal(${boardIdx}))" class="board-card cursor-pointer rounded-xl border ${cardBorder} p-3 flex flex-col justify-between gap-2">
+        <div onclick="requireHelperAuth(() => openScoreModal(${boardIdx}, false))" class="board-card cursor-pointer rounded-xl border ${cardBorder} p-3 flex flex-col justify-between gap-2">
           <div class="board-top-bar flex items-center justify-between gap-2 bg-slate-900/95 border border-slate-700/80 rounded-xl px-2.5 py-2 shadow-sm">
             <div class="flex items-center gap-2 flex-wrap">
               ${getUnifiedDartIconHTML(isCompactFullscreen ? 'w-5 h-5' : (state.viewMode === 'BOTH' ? 'w-7 h-7' : 'w-8 h-8'))}
@@ -1683,12 +1690,12 @@
       const btnRem = document.getElementById('modeRemainingBtn'), btnSco = document.getElementById('modeScoredBtn');
       const guide = document.getElementById('scoreInputGuideText'), input = document.getElementById('turnScoreInput'), quickRow = document.getElementById('quickScoreButtonsRow');
       if (mode === 'REMAINING') {
-        btnRem.className = 'px-2.5 py-1 rounded bg-indigo-600 text-white shadow'; btnSco.className = 'px-2.5 py-1 rounded text-slate-400 hover:text-white';
-        guide.innerHTML = '전자다트 태블릿의 <span class="underline text-amber-300">줄어든 현재 점수</span>를 그대로 적으세요!';
+        btnRem.className = 'px-2 py-1 rounded bg-indigo-600 text-white shadow'; btnSco.className = 'px-2 py-1 rounded text-slate-400 hover:text-white';
+        guide.innerHTML = '태블릿의 <span class="underline text-amber-300">남은 점수</span> 그대로 입력';
         input.max = 501; input.placeholder = '예: 441'; quickRow.classList.add('hidden'); quickRow.classList.remove('grid');
       } else {
-        btnSco.className = 'px-2.5 py-1 rounded bg-emerald-600 text-white shadow'; btnRem.className = 'px-2.5 py-1 rounded text-slate-400 hover:text-white';
-        guide.innerHTML = '방금 3발로 <span class="underline text-emerald-300">획득한 점수(0~180)</span>를 입력하세요.';
+        btnSco.className = 'px-2 py-1 rounded bg-emerald-600 text-white shadow'; btnRem.className = 'px-2 py-1 rounded text-slate-400 hover:text-white';
+        guide.innerHTML = '방금 <span class="underline text-emerald-300">획득한 점수(0~180)</span> 입력';
         input.max = 180; input.placeholder = '예: 60'; quickRow.classList.remove('hidden'); quickRow.classList.add('grid');
       }
       input.value = ''; input.focus();
@@ -1704,11 +1711,69 @@
       return nextPlayer ? { side: nextSide, teamName: targetCls.name, playerId: nextPlayer.id, playerName: getDisplayPlayerName(nextPlayer, nextIdx), playerIndex: nextIdx } : null;
     }
 
-    window.openHelperSingleMode = function(boardIdx = 0) { isHelperSingleMode = true; document.getElementById('helperBoardSwitcher').classList.remove('hidden'); openScoreModal(boardIdx, true); };
-    window.switchHelperBoard = function(boardIdx) { openScoreModal(boardIdx, true); };
+    // 1단계: 도우미 보드 선택 화면 열기
+    window.openHelperBoardPicker = function() {
+      isHelperSingleMode = true;
+      renderHelperBoardPicker();
+      openModal('helperBoardPickerModal');
+    };
 
-    window.openScoreModal = function(boardIdx, keepHelperMode = false) {
-      if (!keepHelperMode) { isHelperSingleMode = false; document.getElementById('helperBoardSwitcher').classList.add('hidden'); }
+    function renderHelperBoardPicker() {
+      const grid = document.getElementById('helperPickerGrid');
+      if (!grid) return;
+      let html = '';
+      for (let bIdx = 0; bIdx < 6; bIdx++) {
+        if (state.viewMode === 'FINAL' && bIdx >= 3) continue;
+        const bObj = state.boards[bIdx];
+        const bMatchCfg = state.matches[bObj.matchId];
+        const bHome = (state.classes[bMatchCfg.homeClassId] || {}).name || '';
+        const bAway = (state.classes[bMatchCfg.awayClassId] || {}).name || '';
+        const rMeta = ROUND_META[bObj.roundIndex];
+        const matchAccent = bObj.matchId === 'A'
+          ? 'border-sky-500/50 bg-gradient-to-b from-sky-950/50 to-slate-950 hover:border-sky-400'
+          : 'border-amber-500/50 bg-gradient-to-b from-amber-950/45 to-slate-950 hover:border-amber-400';
+        const winStatus = bObj.winner === 'home'
+          ? `<span class="text-[10px] font-black text-sky-300">🏆 ${bHome} 승</span>`
+          : bObj.winner === 'away'
+          ? `<span class="text-[10px] font-black text-rose-300">🏆 ${bAway} 승</span>`
+          : `<span class="font-score text-xs font-black text-amber-300">${bObj.homeScore} : ${bObj.awayScore}</span>`;
+
+        html += `
+          <button type="button" onclick="selectHelperBoardAndOpen(${bIdx})" class="p-3 rounded-2xl border-2 ${matchAccent} text-left transition active:scale-95 flex flex-col justify-between gap-2 shadow-lg">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5">
+                ${getUnifiedDartIconHTML('w-6 h-6')}
+                <span class="text-base font-black text-white">다트 ${bIdx + 1}번</span>
+              </div>
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded border ${rMeta.badgeStyle}">${rMeta.badge}</span>
+            </div>
+            <div class="bg-slate-900/90 rounded-xl px-2.5 py-2 border border-slate-800 flex items-center justify-between gap-1">
+              <span class="text-xs font-black text-sky-300 truncate">${bHome}</span>
+              <span class="text-[10px] font-bold text-slate-500">VS</span>
+              <span class="text-xs font-black text-rose-400 truncate">${bAway}</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-400 font-bold">${state.viewMode === 'FINAL' ? 'FINAL' : `MATCH ${bObj.matchId}`}</span>
+              ${winStatus}
+            </div>
+          </button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    // 2단계: 선택한 보드의 집중 입력 화면 열기
+    window.selectHelperBoardAndOpen = function(boardIdx) {
+      closeModal('helperBoardPickerModal');
+      openScoreModal(boardIdx, true);
+    };
+
+    window.returnToHelperBoardPicker = function() {
+      closeModal('scoreModal');
+      openHelperBoardPicker();
+    };
+
+    window.openScoreModal = function(boardIdx, fromHelperPicker = false) {
+      isHelperSingleMode = Boolean(fromHelperPicker);
       activeBoardIndex = boardIdx; selectedPlayerInfo = null;
       const board = state.boards[boardIdx], matchCfg = state.matches[board.matchId];
       const homeCls = state.classes[matchCfg.homeClassId] || state.classes['c1'], awayCls = state.classes[matchCfg.awayClassId] || state.classes['c2'];
@@ -1733,70 +1798,52 @@
       const homeCls = state.classes[matchCfg.homeClassId] || state.classes['c1'], awayCls = state.classes[matchCfg.awayClassId] || state.classes['c2'];
       const rMeta = ROUND_META[board.roundIndex];
 
-      if (isHelperSingleMode) {
-        let tabsHtml = '';
-        for (let bIdx = 0; bIdx < 6; bIdx++) {
-          if (state.viewMode === 'FINAL' && bIdx >= 3) continue;
-          const bObj = state.boards[bIdx];
-          const bMatchCfg = state.matches[bObj.matchId];
-          const bHome = (state.classes[bMatchCfg.homeClassId] || {}).name || '';
-          const bAway = (state.classes[bMatchCfg.awayClassId] || {}).name || '';
-          const isActive = bIdx === activeBoardIndex;
-          const clsStyle = isActive
-            ? 'bg-cyan-500 text-slate-950 border-cyan-300 ring-2 ring-cyan-300/60 shadow-lg'
-            : 'bg-slate-900 text-slate-200 hover:bg-slate-800 border-slate-700';
-          tabsHtml += `
-            <button type="button" onclick="switchHelperBoard(${bIdx})" class="py-2.5 px-2 rounded-xl border text-center transition active:scale-95 flex flex-col items-center justify-center gap-0.5 ${clsStyle}">
-              <div class="flex items-center gap-1 text-xs md:text-sm font-black">
-                ${getUnifiedDartIconHTML('w-4 h-4')}
-                <span>다트 ${bIdx + 1}번</span>
-              </div>
-              <div class="text-[10px] font-bold truncate max-w-full ${isActive ? 'text-slate-900' : 'text-slate-400'}">${bHome} vs ${bAway}</div>
-            </button>`;
-        }
-        document.getElementById('helperBoardTabList').innerHTML = tabsHtml;
+      const backBtn = document.getElementById('backToBoardPickerBtn');
+      if (backBtn) {
+        if (isHelperSingleMode) backBtn.classList.remove('hidden');
+        else backBtn.classList.add('hidden');
       }
 
-      document.getElementById('modalBoardDartIcon').innerHTML = getUnifiedDartIconHTML('w-7 h-7');
-      document.getElementById('modalBoardBadge').textContent = `${state.viewMode === 'FINAL' ? '🏆 결승전' : `MATCH ${board.matchId}`} · 다트 ${activeBoardIndex + 1}번`;
-      document.getElementById('modalRoundTitle').textContent = rMeta.title;
+      document.getElementById('modalBoardDartIcon').innerHTML = getUnifiedDartIconHTML('w-6 h-6');
+      document.getElementById('modalBoardBadge').textContent = `${state.viewMode === 'FINAL' ? '🏆 결승' : `MATCH ${board.matchId}`} · 다트 ${activeBoardIndex + 1}번`;
+      document.getElementById('modalRoundTitle').textContent = rMeta.badge;
       document.getElementById('modalHomeTeam').textContent = homeCls.name; document.getElementById('modalHomeScore').textContent = board.homeScore;
       document.getElementById('modalHomeStatus').textContent = board.winner === 'home' ? (board.winReason === 'ROUND_END' ? '🏆 라운드 종료 승리!' : '🏆 승리 확정!') : `차감: ${501 - board.homeScore}점`;
       document.getElementById('modalAwayTeam').textContent = awayCls.name; document.getElementById('modalAwayScore').textContent = board.awayScore;
       document.getElementById('modalAwayStatus').textContent = board.winner === 'away' ? (board.winReason === 'ROUND_END' ? '🏆 라운드 종료 승리!' : '🏆 승리 확정!') : `차감: ${501 - board.awayScore}점`;
 
       const homeLineup = getRoundLineup(homeCls.id, board.roundIndex), awayLineup = getRoundLineup(awayCls.id, board.roundIndex);
-      document.getElementById('homeRosterLabel').textContent = `${homeCls.name} 출전 선수 (${homeLineup.length}명)`;
-      document.getElementById('awayRosterLabel').textContent = `${awayCls.name} 출전 선수 (${awayLineup.length}명)`;
+      document.getElementById('homeRosterLabel').textContent = `${homeCls.name} (${homeLineup.length}명)`;
+      document.getElementById('awayRosterLabel').textContent = `${awayCls.name} (${awayLineup.length}명)`;
       document.getElementById('forceHomeWinBtn').textContent = `🏆 ${homeCls.name} 승`;
       document.getElementById('forceAwayWinBtn').textContent = `🏆 ${awayCls.name} 승`;
       document.getElementById('modalHomePlayers').innerHTML = homeLineup.map((p, idx) => renderSelectablePlayerBtn('home', homeCls.name, p, idx)).join('');
       document.getElementById('modalAwayPlayers').innerHTML = awayLineup.map((p, idx) => renderSelectablePlayerBtn('away', awayCls.name, p, idx)).join('');
 
       const el = document.getElementById('selectedPlayerNotice');
-      if (selectedPlayerInfo) { el.textContent = `다음 입력 대상: [${selectedPlayerInfo.teamName}] ${selectedPlayerInfo.playerName}`; el.className = 'text-xs font-black text-emerald-400'; }
-      else { el.textContent = '선택됨: 없음 (선수를 먼저 눌러주세요)'; el.className = 'text-xs font-bold text-amber-400'; }
+      if (selectedPlayerInfo) { el.textContent = `대상: [${selectedPlayerInfo.teamName}] ${selectedPlayerInfo.playerName}`; el.className = 'text-[11px] font-black text-emerald-400'; }
+      else { el.textContent = '선택됨: 없음 (선수를 터치)'; el.className = 'text-[11px] font-bold text-amber-400'; }
 
       const lastLogEl = document.getElementById('modalLastLog');
       if (board.history.length > 0) {
         const last = board.history[board.history.length - 1];
-        lastLogEl.textContent = `[${last.teamName}] ${last.playerName} → ${last.appliedPoints}점 득점 ${last.isBust ? '(BUST 무효)' : ''}`;
-        lastLogEl.className = 'text-xs md:text-sm text-amber-300 font-black truncate mt-0.5';
+        lastLogEl.textContent = `직전: [${last.teamName}] ${last.playerName} → ${last.appliedPoints}점 ${last.isBust ? '(BUST)' : ''}`;
+        lastLogEl.className = 'text-[11px] text-amber-300 font-black truncate flex-1';
       } else {
         lastLogEl.textContent = '아직 입력된 기록이 없습니다.';
-        lastLogEl.className = 'text-xs text-slate-400 font-medium truncate mt-0.5';
+        lastLogEl.className = 'text-[11px] text-slate-400 font-medium truncate flex-1';
       }
     }
 
+    // 도우미 입력창 선수 버튼: 누적 점수 제거 -> 성별 + 선수 이름만 크고 선명하게 표시
     function renderSelectablePlayerBtn(side, teamName, player, idx = 0) {
-      const mStat = getMatchPlayerStat(player.id), totStat = getPlayerStat(player.id);
       const dispName = getDisplayPlayerName(player, idx), safeName = dispName.replace(/'/g, "\\'");
       const isSelected = selectedPlayerInfo && selectedPlayerInfo.playerId === player.id;
       const baseStyle = side === 'home'
         ? (isSelected ? 'bg-sky-500 text-slate-950 border-sky-300 ring-2 ring-sky-300 font-black' : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700')
         : (isSelected ? 'bg-rose-500 text-white border-rose-300 ring-2 ring-rose-300 font-black' : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700');
-      const genderTag = `<span class="text-[10px] px-1 rounded font-black ${isSelected ? 'bg-black/25 text-white' : (player.gender === 'M' ? 'bg-sky-500/20 text-sky-300' : 'bg-rose-500/20 text-rose-300')}">${player.gender === 'M' ? '남' : '여'}</span>`;
-      return `<button type="button" onclick="selectThrower('${side}', '${teamName}', '${player.id}', '${safeName}', ${idx})" class="px-2.5 py-2 rounded-lg border text-left transition flex items-center justify-between ${baseStyle}"><div class="flex items-center gap-1.5 truncate">${genderTag}<span class="text-xs font-bold truncate">${dispName}</span></div><span class="font-score text-[11px] ${isSelected ? 'opacity-95' : 'text-amber-400'}">+${mStat.points}<span class="text-[9px] opacity-75 ml-0.5">(누적${totStat.points})</span></span></button>`;
+      const genderTag = `<span class="text-[10px] px-1 rounded font-black shrink-0 ${isSelected ? 'bg-black/25 text-white' : (player.gender === 'M' ? 'bg-sky-500/20 text-sky-300' : 'bg-rose-500/20 text-rose-300')}">${player.gender === 'M' ? '남' : '여'}</span>`;
+      return `<button type="button" onclick="selectThrower('${side}', '${teamName}', '${player.id}', '${safeName}', ${idx})" class="px-2 py-1.5 rounded-lg border text-left transition flex items-center gap-1.5 ${baseStyle}">${genderTag}<span class="text-xs md:text-sm font-black truncate">${dispName}</span></button>`;
     }
 
     window.selectThrower = function(side, teamName, playerId, playerName, playerIndex = 0) { selectedPlayerInfo = { side, teamName, playerId, playerName, playerIndex }; renderScoreModalContent(); document.getElementById('turnScoreInput').focus(); };
@@ -1869,7 +1916,6 @@
       await Promise.all(syncTasks);
     };
 
-    // 단일 보드 리셋 시 "이번 경기 표시 득점(matchStats)"만 리셋하고, "대회 전체 개인 누적 순위(playerStats)"는 보존
     window.resetSingleBoard = async function(alsoResetMatchStats = true) {
       if (activeBoardIndex === null) return;
       const board = state.boards[activeBoardIndex];
@@ -2152,7 +2198,6 @@
         </div>`;
     }
 
-    // 새 대진 적용 시 보드 501 및 이번 경기 표시 득점(matchStats)만 초기화 (대회 전체 누적 순위 playerStats는 유지)
     window.applySelectedMatches = async function() {
       const aHome = document.getElementById('selectMatchA_home').value, aAway = document.getElementById('selectMatchA_away').value;
       const bHome = document.getElementById('selectMatchB_home').value, bAway = document.getElementById('selectMatchB_away').value;
@@ -2215,7 +2260,6 @@
       alert('대회 전체 개인 누적 득점이 모두 0으로 초기화되었습니다.');
     };
 
-    // 이번 경기만 리셋 (보드 501 + 이번 경기 표시 득점 matchStats 초기화, 대회 전체 누적 순위 & 경기 결과 기록실은 보존)
     window.resetCurrentMatchOnly = async function() {
       const promises = [];
       state.boards.forEach((b, idx) => { b.homeScore = 501; b.awayScore = 501; b.winner = null; b.winReason = null; b.history = []; promises.push(syncBoardToCloud(idx)); });
@@ -2253,7 +2297,7 @@
     document.getElementById('turnScoreInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitTurnScore(); });
 
     loadLocalState(); updateAuthBadgeUI(); applyViewModeUI(); renderAll(); initFirebaseAuto();
-    if (new URLSearchParams(window.location.search).get('mode') === 'helper') requireHelperAuth(() => openHelperSingleMode(0));
+    if (new URLSearchParams(window.location.search).get('mode') === 'helper') requireHelperAuth(() => openHelperBoardPicker());
   </script>
 </body>
 </html>
